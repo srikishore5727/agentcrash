@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/agentcrash"
+Homepage = "https://github.com/srikishore5727/agentcrash"
 Documentation = "docs/MASTER_GUIDE.md"
 
 [tool.pytest.ini_options]

@@ -1,5 +1,9 @@
 # AgentCrash
 
+[![CI](https://github.com/srikishore5727/agentcrash/actions/workflows/ci.yml/badge.svg)](https://github.com/srikishore5727/agentcrash/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+
 **Debug AI agents like you debug software.**
 
 AgentCrash is an open-source, local-first debugger, flight recorder and recovery engine for autonomous AI agents. Run an agent (or bring your own), record every tool call and decision, find the step that actually caused a failure, see how a bad value propagated, and safely replay from a checkpoint — with idempotency gates on side effects.
