@@ -8,7 +8,12 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import db, scenarios  # noqa: E402
 from app.main import app  # noqa: E402
+
+# CI starts from a clean checkout: create and seed the local database.
+db.init_db()
+scenarios.seed_demo_data()
 
 client = TestClient(app)
 
