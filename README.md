@@ -147,7 +147,7 @@ YOUR AGENT / AGENT LAB
 SDK (@traced, RunRecorder) or HTTP ingest ---> Event Recorder ---> SQLite trace store
      |                                              |
      v                                              v
-Contracts C1-C4 + fallback ---> Findings + causal graph ---> FastAPI ---> React dashboard
+Contracts C1-C5 + fallback ---> Findings + causal graph ---> FastAPI ---> React dashboard
      |
      v
 Recovery engine (checkpoint replay + idempotency gate)
@@ -195,7 +195,7 @@ frontend/src/
   components/LiveMonitor.jsx
 sdk/agentcrash/       pip-installable SDK + CLI
 examples/             runnable agents (Python, JS)
-docs/                 MASTER_GUIDE (start here), integrations, demo script, screenshots
+docs/                 LIVE_DEMO_SCRIPT + MASTER_GUIDE + BUILDERS_PLAYBOOK + integrations + screenshots
 scripts/              seed script + smoke test
 ```
 
