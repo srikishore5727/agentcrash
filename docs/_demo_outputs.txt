@@ -1,0 +1,23 @@
+﻿=== AGENT 1: BUG ON ===
+Run: run_4722   fault=ON
+Dashboard: http://localhost:8000
+Agent failed: INVALID_CURRENCY: expected INR, got USD
+Diagnosis: In-step context transformation: currency INR ΓåÆ USD
+Confidence: 94%
+=== AGENT 1: CLEAN ===
+Run: run_4723   fault=OFF
+Dashboard: http://localhost:8000
+Agent finished successfully.
+Diagnosis: none
+Confidence: 0%
+=== AGENT 2: LOOP ON ===
+Run: run_4724   loop_bug=ON
+Dashboard: http://localhost:8000
+Agent finished successfully (task succeeded).
+Findings: 1
+  [CRITICAL] Loop detected: search_flights repeated 6 times
+=== AGENT 2: CLEAN ===
+Run: run_4725   loop_bug=OFF
+Dashboard: http://localhost:8000
+Agent finished successfully (task succeeded).
+Findings: 0

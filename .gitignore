@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node
+frontend/node_modules/
+frontend/dist/assets/
+!frontend/dist/index.html
+!frontend/dist/favicon.svg
+
+# Local data
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+.env
+
+# Tooling
+.playwright-cli/
+.coverage
+htmlcov/
+
+# Temporary screenshots at root (keep documentation screenshots)
+/*.png
+!docs/screenshots/*.png
+
+# OS
+.DS_Store
+Thumbs.db

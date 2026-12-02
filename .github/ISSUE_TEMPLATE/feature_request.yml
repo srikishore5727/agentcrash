@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest an improvement for AgentCrash
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - SDK / instrumentation
+        - Analyzer / contracts
+        - Recovery / replay
+        - Dashboard / UI
+        - Docs / examples
+        - Deployment
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

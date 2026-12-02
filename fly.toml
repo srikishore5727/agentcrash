@@ -1,0 +1,28 @@
+app = "agentcrash"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8000"
+  AGENTCRASH_REDACT = "1"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# Create the volume first:
+#   fly volumes create agentcrash_data --region sin --size 1
+[[mounts]]
+  source = "agentcrash_data"
+  destination = "/app/backend/data"

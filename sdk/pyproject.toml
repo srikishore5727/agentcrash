@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentcrash-sdk"
+version = "3.0.0"
+description = "Local-first debugger, flight recorder and recovery engine for AI agents"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+agentcrash = "agentcrash.cli:main"
+
+[tool.setuptools]
+packages = ["agentcrash"]

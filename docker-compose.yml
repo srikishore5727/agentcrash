@@ -1,0 +1,17 @@
+services:
+  agentcrash:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+    volumes:
+      - agentcrash_data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  agentcrash_data:
