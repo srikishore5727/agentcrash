@@ -46,7 +46,13 @@ export default function Overview({ data, onOpenRun, onRunFailure, onStartLoop, o
         <StatCard label="Successful runs" value={data?.successful_runs ?? '—'} tone="green" icon={ShieldCheck} sub="all steps verified" />
         <StatCard label="Failed runs" value={data?.failed_runs ?? '—'} tone="red" icon={AlertTriangle} sub="trace available" />
         <StatCard label="Critical errors" value={data?.critical_errors ?? '—'} tone="amber" icon={Zap} sub="contract violations" />
-        <StatCard label="Est. cost" value={`$${data?.total_cost_usd ?? '0.00'}`} tone="violet" icon={DollarSign} sub="all local · $0 infra" />
+        <StatCard
+          label="Agent cost"
+          value={`$${data?.total_cost_usd ?? '0.00'}`}
+          tone="violet"
+          icon={DollarSign}
+          sub={`measured $${data?.measured_cost_usd ?? '0.00'} · estimated $${data?.estimated_cost_usd ?? '0.00'}`}
+        />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-[1.55fr_1fr] gap-5">

@@ -49,10 +49,15 @@ export function StepInspector({ event, isRoot, onSelect }) {
             <AlertTriangle size={14} /> Root cause candidate — first divergence from the trace
           </div>
         )}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="panel-soft p-3">
             <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Latency</div>
             <div className="mono text-[15px] mt-1">{(event.duration_ms / 1000).toFixed(2)}s</div>
+          </div>
+          <div className="panel-soft p-3">
+            <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Cost</div>
+            <div className="mono text-[15px] mt-1">${Number(event.cost_usd || 0).toFixed(4)}</div>
+            <div className="text-[9px] text-[var(--muted)] mt-0.5">{event.cost_source || 'estimated'}</div>
           </div>
           <div className="panel-soft p-3">
             <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Side effect</div>

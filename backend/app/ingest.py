@@ -48,6 +48,7 @@ def _event_fields(raw):
         "error": raw.get("error"),
         "duration_ms": duration,
         "cost_usd": cost,
+        "cost_source": str(raw.get("cost_source") or "estimated"),
         "side_effect": bool(raw.get("side_effect", False)),
         "checkpoint": bool(raw.get("checkpoint", False)),
         "parent_step": raw.get("parent_step"),

@@ -153,6 +153,97 @@ Great for importing a trace from a log file or a CI run.
 
 ---
 
+## Accurate cost tracking (measured vs estimated)
+
+Every event has two fields:
+
+| Field | Meaning |
+|---|---|
+| `cost_usd` | Cost of this one step in USD |
+| `cost_source` | `measured` (from the provider) or `estimated` (heuristic/demo) |
+
+The dashboard shows **measured** and **estimated** separately, so nobody mistakes a demo number for a real bill.
+
+### Best: pass the cost your provider already gives you
+
+```python
+from agentcrash import AgentCrash
+
+ac = AgentCrash()
+ac.start("MyAgent", "task")
+
+response = openai.chat.completions.create(...)
+
+usage = response.usage
+from agentcrash import price_usage
+cost = price_usage(
+    "gpt-4o-mini",
+    prompt_tokens=usage.prompt_tokens,
+    completion_tokens=usage.completion_tokens,
+)
+
+ac.event(
+    "llm_call",
+    {"model": "gpt-4o-mini"},
+    {"answer": response.choices[0].message.content},
+    cost_usd=cost,
+    cost_source="measured",
+)
+ac.finish("success")
+```
+
+If your provider already reports a cost, pass that number directly — do not re-estimate it.
+
+### Local SDK
+
+```python
+from agentcrash import RunRecorder, traced, price_usage
+
+with RunRecorder("MyAgent", "task") as rec:
+    rec.step(
+        "llm_call",
+        {"model": "gpt-4o-mini"},
+        {"answer": "..."},
+        cost_usd=price_usage("gpt-4o-mini", 800, 200),
+        cost_source="measured",
+    )
+    rec.finish("success")
+```
+
+Or decorate a function with a fixed estimate:
+
+```python
+@traced(cost_usd=0.002, cost_source="estimated")
+def my_tool(x): ...
+```
+
+### Pricing helper
+
+`price_usage(model, prompt_tokens, completion_tokens, prices=None)` returns USD using built-in approximate defaults. For accuracy, pass your provider's current prices:
+
+```python
+prices = {"gpt-4o-mini": {"input": 0.15, "output": 0.60}}
+price_usage("gpt-4o-mini", 800, 200, prices=prices)
+```
+
+Unknown models return `0.0` rather than inventing a number.
+
+### Via HTTP ingest
+
+```json
+{
+  "run_id": "run_1",
+  "step_id": 1,
+  "tool": "llm_call",
+  "input": {},
+  "output": {},
+  "cost_usd": 0.00023,
+  "cost_source": "measured"
+}
+```
+
+---
+
 ## What the analyzer does with your trace
 
 | Rule | Detects |

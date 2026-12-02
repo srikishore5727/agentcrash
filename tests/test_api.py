@@ -53,12 +53,17 @@ def test_ingest_and_redaction():
         "run_id": run_id, "step_id": 1, "tool": "call",
         "input": {"api_key": "SECRET_X", "q": "hello"},
         "output": {"password": "SECRET_Y", "ok": True},
+        "cost_usd": 0.0123,
+        "cost_source": "measured",
     })
     c.post("/api/ingest/finish", json={"run_id": run_id, "status": "success"})
     event = c.get(f"/api/runs/{run_id}/events").json()[0]
     assert event["input"]["api_key"] == "***REDACTED***"
     assert event["output"]["password"] == "***REDACTED***"
     assert event["input"]["q"] == "hello"
+    assert event["cost_usd"] == 0.0123
+    assert event["cost_source"] == "measured"
+    assert client().get("/api/overview").json()["measured_cost_usd"] >= 0.0123
 
 
 def test_optional_api_key(monkeypatch):

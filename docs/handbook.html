@@ -1273,6 +1273,7 @@ POST /api/ingest/finish  {&quot;run_id&quot;:...,&quot;status&quot;:&quot;failed
 <hr />
 <h2 id="11-golden-rules">11. Golden rules</h2>
 <ul>
+<li>Cost = <strong>measured</strong> from provider usage when available, otherwise labelled <strong>estimated</strong></li>
 <li>Trace = <strong>fact</strong>; diagnosis = <strong>verified hypothesis</strong></li>
 <li>Root cause is the <strong>earliest</strong> verifiable step, not the final error</li>
 <li>Never blindly replay destructive side effects</li>
@@ -2411,6 +2412,88 @@ print(ac.analysis()[&quot;root_cause&quot;])
 </tbody>
 </table>
 <hr />
+<h2 id="accurate-cost-tracking-measured-vs-estimated">Accurate cost tracking (measured vs estimated)</h2>
+<p>Every event has two fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cost_usd</code></td>
+<td>Cost of this one step in USD</td>
+</tr>
+<tr>
+<td><code>cost_source</code></td>
+<td><code>measured</code> (from the provider) or <code>estimated</code> (heuristic/demo)</td>
+</tr>
+</tbody>
+</table>
+<p>The dashboard shows <strong>measured</strong> and <strong>estimated</strong> separately, so nobody mistakes a demo number for a real bill.</p>
+<h3 id="best-pass-the-cost-your-provider-already-gives-you">Best: pass the cost your provider already gives you</h3>
+<pre><code class="language-python">from agentcrash import AgentCrash
+
+ac = AgentCrash()
+ac.start(&quot;MyAgent&quot;, &quot;task&quot;)
+
+response = openai.chat.completions.create(...)
+
+usage = response.usage
+from agentcrash import price_usage
+cost = price_usage(
+    &quot;gpt-4o-mini&quot;,
+    prompt_tokens=usage.prompt_tokens,
+    completion_tokens=usage.completion_tokens,
+)
+
+ac.event(
+    &quot;llm_call&quot;,
+    {&quot;model&quot;: &quot;gpt-4o-mini&quot;},
+    {&quot;answer&quot;: response.choices[0].message.content},
+    cost_usd=cost,
+    cost_source=&quot;measured&quot;,
+)
+ac.finish(&quot;success&quot;)
+</code></pre>
+<p>If your provider already reports a cost, pass that number directly — do not re-estimate it.</p>
+<h3 id="local-sdk">Local SDK</h3>
+<pre><code class="language-python">from agentcrash import RunRecorder, traced, price_usage
+
+with RunRecorder(&quot;MyAgent&quot;, &quot;task&quot;) as rec:
+    rec.step(
+        &quot;llm_call&quot;,
+        {&quot;model&quot;: &quot;gpt-4o-mini&quot;},
+        {&quot;answer&quot;: &quot;...&quot;},
+        cost_usd=price_usage(&quot;gpt-4o-mini&quot;, 800, 200),
+        cost_source=&quot;measured&quot;,
+    )
+    rec.finish(&quot;success&quot;)
+</code></pre>
+<p>Or decorate a function with a fixed estimate:</p>
+<pre><code class="language-python">@traced(cost_usd=0.002, cost_source=&quot;estimated&quot;)
+def my_tool(x): ...
+</code></pre>
+<h3 id="pricing-helper">Pricing helper</h3>
+<p><code>price_usage(model, prompt_tokens, completion_tokens, prices=None)</code> returns USD using built-in approximate defaults. For accuracy, pass your provider's current prices:</p>
+<pre><code class="language-python">prices = {&quot;gpt-4o-mini&quot;: {&quot;input&quot;: 0.15, &quot;output&quot;: 0.60}}
+price_usage(&quot;gpt-4o-mini&quot;, 800, 200, prices=prices)
+</code></pre>
+<p>Unknown models return <code>0.0</code> rather than inventing a number.</p>
+<h3 id="via-http-ingest">Via HTTP ingest</h3>
+<pre><code class="language-json">{
+  &quot;run_id&quot;: &quot;run_1&quot;,
+  &quot;step_id&quot;: 1,
+  &quot;tool&quot;: &quot;llm_call&quot;,
+  &quot;input&quot;: {},
+  &quot;output&quot;: {},
+  &quot;cost_usd&quot;: 0.00023,
+  &quot;cost_source&quot;: &quot;measured&quot;
+}
+</code></pre>
+<hr />
 <h2 id="what-the-analyzer-does-with-your-trace">What the analyzer does with your trace</h2>
 <table>
 <thead>
@@ -2523,12 +2606,15 @@ print(ac.analysis()[&quot;root_cause&quot;])
 </tr>
 </tbody>
 </table></section><section class="doc"><h1>Project Reference (README)</h1><h1 id="agentcrash">AgentCrash</h1>
+<p><a href="https://github.com/srikishore5727/agentcrash/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/srikishore5727/agentcrash/actions/workflows/ci.yml/badge.svg" /></a>
+<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
+<a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg" /></a></p>
 <p><strong>Debug AI agents like you debug software.</strong></p>
 <p>AgentCrash is an open-source, local-first debugger, flight recorder and recovery engine for autonomous AI agents. Run an agent (or bring your own), record every tool call and decision, find the step that actually caused a failure, see how a bad value propagated, and safely replay from a checkpoint — with idempotency gates on side effects.</p>
 <p><strong>Positioning: AI agent debugging &amp; recovery — not another observability dashboard.</strong></p>
 <blockquote>
 <p><strong>New here?</strong> Start with the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a> — scene-by-scene walkthrough with real screenshots. Then the <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a> for plain-language depth, and the <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a> for full detail.</p>
-<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> in the project root contains the cheatsheet, full guide, integration guide, demo script and project reference (36 pages). See <a href="#handbook-pdf">Handbook PDF</a> to regenerate it.</p>
+<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (60 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
 </blockquote>
 <p><img alt="AgentCrash autopsy" src="screenshots/agentcrash-autopsy.png" /></p>
 <hr />
@@ -2706,6 +2792,10 @@ python -m agentcrash.cli analyze run_4721
 <td>In-process SDK, remote Python client, or 3-endpoint HTTP protocol</td>
 </tr>
 <tr>
+<td><strong>Honest cost metrics</strong></td>
+<td>Per-step <code>cost_usd</code> + <code>cost_source</code>: measured from provider usage or clearly labelled estimated</td>
+</tr>
+<tr>
 <td><strong>Truly $0</strong></td>
 <td>SQLite + static dashboard, works offline, MIT licensed</td>
 </tr>
@@ -2720,7 +2810,7 @@ python -m agentcrash.cli analyze run_4721
 SDK (@traced, RunRecorder) or HTTP ingest ---&gt; Event Recorder ---&gt; SQLite trace store
      |                                              |
      v                                              v
-Contracts C1-C4 + fallback ---&gt; Findings + causal graph ---&gt; FastAPI ---&gt; React dashboard
+Contracts C1-C5 + fallback ---&gt; Findings + causal graph ---&gt; FastAPI ---&gt; React dashboard
      |
      v
 Recovery engine (checkpoint replay + idempotency gate)
@@ -2760,7 +2850,7 @@ frontend/src/
   components/LiveMonitor.jsx
 sdk/agentcrash/       pip-installable SDK + CLI
 examples/             runnable agents (Python, JS)
-docs/                 MASTER_GUIDE (start here), integrations, demo script, screenshots
+docs/                 LIVE_DEMO_SCRIPT + MASTER_GUIDE + BUILDERS_PLAYBOOK + integrations + screenshots
 scripts/              seed script + smoke test
 </code></pre>
 <hr />
@@ -2863,6 +2953,17 @@ scripts/              seed script + smoke test
 </code></pre>
 <p>Checks health, dashboard stats, root cause at step 7, evidence confidence, causal highlight, replay gating, approval and a clean post-replay analysis. CI runs this plus the frontend build on every push (<code>.github/workflows/ci.yml</code>).</p>
 <hr />
+<h2 id="deployment">Deployment</h2>
+<p>Local demo works as-is. To let other people use it:</p>
+<pre><code class="language-bash">docker build -t agentcrash .
+docker run -p 8000:8000 \
+  -e AGENTCRASH_API_KEY=&quot;a-long-random-secret&quot; \
+  -e AGENTCRASH_ALLOWED_ORIGINS=&quot;https://yourdomain.com&quot; \
+  -v agentcrash_data:/app/backend/data \
+  agentcrash
+</code></pre>
+<p>Optional API-key auth, CORS restriction and secret redaction are built in (local demo unchanged when unset). Full deployment checklist: <a href="deploy/README.md"><code>deploy/README.md</code></a>.</p>
+<hr />
 <h2 id="open-source">Open source</h2>
 <p>MIT licensed — see <a href="LICENSE"><code>LICENSE</code></a>. Contribution seams are documented in <a href="CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>:</p>
 <ol>
@@ -2882,7 +2983,12 @@ python -m http.server 8010 --bind 127.0.0.1 --directory docs
 <pre><code class="language-bash">playwright-cli open http://127.0.0.1:8010/handbook.html
 playwright-cli pdf --filename=AgentCrash_Handbook.pdf
 </code></pre>
-<p>The intermediate styled HTML is <code>docs/handbook.html</code>.</p>
+<p>For the standalone demo PDF:</p>
+<pre><code class="language-bash">python scripts/build_demo_pdf.py
+# then open http://127.0.0.1:8010/live_demo.html and:
+playwright-cli pdf --filename=AgentCrash_LIVE_DEMO.pdf
+</code></pre>
+<p>The intermediate styled HTML files are <code>docs/handbook.html</code> and <code>docs/live_demo.html</code>.</p>
 <hr />
 <h2 id="taglines">Taglines</h2>
 <ul>

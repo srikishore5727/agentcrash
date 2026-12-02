@@ -172,6 +172,7 @@ POST /api/ingest/finish  {"run_id":...,"status":"failed","error":"..."}
 
 ## 11. Golden rules
 
+- Cost = **measured** from provider usage when available, otherwise labelled **estimated**
 - Trace = **fact**; diagnosis = **verified hypothesis**
 - Root cause is the **earliest** verifiable step, not the final error
 - Never blindly replay destructive side effects

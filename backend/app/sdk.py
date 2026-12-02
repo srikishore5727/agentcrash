@@ -64,14 +64,14 @@ class RunRecorder:
         return False
 
     def step(self, tool, input_obj=None, output_obj=None, status="success",
-             error=None, duration_ms=0, cost_usd=0.0, side_effect=False,
-             checkpoint=False, parent_step=None, event_type="tool_call",
-             lineage=None, note="", ts=None):
+             error=None, duration_ms=0, cost_usd=0.0, cost_source="estimated",
+             side_effect=False, checkpoint=False, parent_step=None,
+             event_type="tool_call", lineage=None, note="", ts=None):
         self.step_count += 1
         self.cost += float(cost_usd or 0)
         db.insert_event(
             self.run_id, self.step_count, tool, input_obj or {}, output_obj or {},
-            status, error, duration_ms, float(cost_usd or 0),
+            status, error, duration_ms, float(cost_usd or 0), cost_source,
             side_effect, checkpoint,
             parent_step or (self.step_count - 1 if self.step_count > 1 else None),
             event_type, lineage, note, ts,
@@ -115,7 +115,8 @@ def _bind_inputs(sig, args, kwargs):
         return {"args": list(args), "kwargs": kwargs}
 
 
-def traced(func=None, *, side_effect=False, checkpoint=False, tool=None, note=""):
+def traced(func=None, *, side_effect=False, checkpoint=False, tool=None, note="",
+           cost_usd=0.0, cost_source="estimated"):
     """Record a function call as a tool event when inside a RunRecorder.
 
     Works as @traced or @traced(side_effect=True, checkpoint=True).
@@ -157,6 +158,8 @@ def traced(func=None, *, side_effect=False, checkpoint=False, tool=None, note=""
                     status=status,
                     error=error,
                     duration_ms=ms,
+                    cost_usd=cost_usd,
+                    cost_source=cost_source,
                     side_effect=side_effect,
                     checkpoint=checkpoint,
                     note=note,

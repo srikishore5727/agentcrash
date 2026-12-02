@@ -89,6 +89,13 @@ def overview():
         total_cost = conn.execute(
             "SELECT COALESCE(SUM(cost_usd),0) AS n FROM runs"
         ).fetchone()["n"]
+        by_source = {
+            row["cost_source"]: row["n"]
+            for row in conn.execute(
+                "SELECT cost_source, COALESCE(SUM(cost_usd),0) AS n "
+                "FROM events GROUP BY cost_source"
+            )
+        }
     return {
         "active_agents": sum(1 for r in runs if r["status"] == "running"),
         "successful_runs": sum(1 for r in runs if r["status"] == "success"),
@@ -98,6 +105,10 @@ def overview():
         "critical_errors": critical,
         "total_runs": len(runs),
         "total_cost_usd": round(total_cost, 2),
+        "measured_cost_usd": round(by_source.get("measured", 0), 4),
+        "estimated_cost_usd": round(
+            sum(v for k, v in by_source.items() if k != "measured"), 4
+        ),
         "recent_runs": db.list_runs(limit=8),
         "contracts": analyzer.CONTRACTS,
     }

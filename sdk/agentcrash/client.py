@@ -93,8 +93,9 @@ class AgentCrash:
         return self.run_id
 
     def event(self, tool, input=None, output=None, status="success", error=None,
-              duration_ms=0, cost_usd=0.0, side_effect=False, checkpoint=False,
-              event_type="tool_call", note="", step_id=None):
+              duration_ms=0, cost_usd=0.0, cost_source="estimated",
+              side_effect=False, checkpoint=False, event_type="tool_call",
+              note="", step_id=None):
         if not self.run_id:
             self.start()
         self._step += 1
@@ -108,6 +109,7 @@ class AgentCrash:
             "error": error,
             "duration_ms": duration_ms,
             "cost_usd": cost_usd,
+            "cost_source": cost_source,
             "side_effect": side_effect,
             "checkpoint": checkpoint,
             "event_type": event_type,
@@ -127,7 +129,8 @@ class AgentCrash:
             return None
         return self._get(f"/runs/{self.run_id}/analysis")
 
-    def traced(self, func=None, *, side_effect=False, checkpoint=False, tool=None):
+    def traced(self, func=None, *, side_effect=False, checkpoint=False, tool=None,
+               cost_source="estimated"):
         """Trace a function remotely — same API as the local @traced decorator."""
         def decorate(fn):
             try:
@@ -155,8 +158,8 @@ class AgentCrash:
                     )
                     self.event(
                         tool or fn.__name__, inputs, output, status=status,
-                        error=error, duration_ms=ms, side_effect=side_effect,
-                        checkpoint=checkpoint,
+                        error=error, duration_ms=ms, cost_source=cost_source,
+                        side_effect=side_effect, checkpoint=checkpoint,
                     )
             return wrapper
         return decorate(func) if func else decorate

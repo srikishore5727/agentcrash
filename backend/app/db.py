@@ -97,6 +97,7 @@ def init_db() -> None:
                 error        TEXT,
                 duration_ms  INTEGER DEFAULT 0,
                 cost_usd     REAL DEFAULT 0,
+                cost_source  TEXT DEFAULT 'estimated',
                 side_effect  INTEGER DEFAULT 0,
                 checkpoint   INTEGER DEFAULT 0,
                 lineage_json TEXT DEFAULT '[]',
@@ -130,6 +131,12 @@ def init_db() -> None:
             CREATE INDEX IF NOT EXISTS idx_runs_status ON runs(status);
             """
         )
+        # Lightweight migration for databases created before cost_source existed.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(events)")}
+        if "cost_source" not in columns:
+            conn.execute(
+                "ALTER TABLE events ADD COLUMN cost_source TEXT DEFAULT 'estimated'"
+            )
 
 
 # --------------------------------------------------------------------------- #
@@ -192,21 +199,22 @@ def next_run_id():
 # events / values / findings
 # --------------------------------------------------------------------------- #
 def insert_event(run_id, step_id, tool, input_obj, output_obj, status="success",
-                 error=None, duration_ms=0, cost_usd=0.0, side_effect=False,
-                 checkpoint=False, parent_step=None, event_type="tool_call",
-                 lineage=None, note="", ts=None):
+                 error=None, duration_ms=0, cost_usd=0.0, cost_source="estimated",
+                 side_effect=False, checkpoint=False, parent_step=None,
+                 event_type="tool_call", lineage=None, note="", ts=None):
     from datetime import datetime, timezone
 
     with connection() as conn:
         conn.execute(
             """INSERT OR REPLACE INTO events
                (run_id, step_id, parent_step, ts, tool, event_type, input_json,
-                output_json, status, error, duration_ms, cost_usd, side_effect,
-                checkpoint, lineage_json, note)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                output_json, status, error, duration_ms, cost_usd, cost_source,
+                side_effect, checkpoint, lineage_json, note)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (run_id, step_id, parent_step, ts or datetime.now(timezone.utc).isoformat(),
              tool, event_type, jd(safe(input_obj)), jd(safe(output_obj)), status, error,
-             duration_ms, cost_usd, int(bool(side_effect)), int(bool(checkpoint)),
+             duration_ms, cost_usd, cost_source or "estimated",
+             int(bool(side_effect)), int(bool(checkpoint)),
              jd(lineage or []), note),
         )
         if isinstance(output_obj, dict):

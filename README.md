@@ -12,7 +12,7 @@ AgentCrash is an open-source, local-first debugger, flight recorder and recovery
 
 > **New here?** Start with the [Live Demo Video Script](docs/LIVE_DEMO_SCRIPT.md) — scene-by-scene walkthrough with real screenshots. Then the [Builder's Playbook](docs/BUILDERS_PLAYBOOK.md) for plain-language depth, and the [Complete Beginner to Expert Guide](docs/MASTER_GUIDE.md) for full detail.
 >
-> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (60 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
+> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (61 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
 
 ![AgentCrash autopsy](docs/screenshots/agentcrash-autopsy.png)
 
@@ -132,6 +132,7 @@ python -m agentcrash.cli analyze run_4721
 | **Safe replay** | Read-only steps replay offline; side effects pause for approval and reuse idempotency keys |
 | **Runtime intervention** | Loop detector, runaway budget rule, kill switch with last safe checkpoint |
 | **Framework-agnostic** | In-process SDK, remote Python client, or 3-endpoint HTTP protocol |
+| **Honest cost metrics** | Per-step `cost_usd` + `cost_source`: measured from provider usage or clearly labelled estimated |
 | **Truly $0** | SQLite + static dashboard, works offline, MIT licensed |
 
 Honest boundaries: replay is deterministic for the recorded path, not time travel for arbitrary changes. Recovery depends on replay-safety; destructive operations stay behind an approval gate. Root cause is a hypothesis with evidence and confidence — not an oracle.
