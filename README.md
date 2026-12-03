@@ -87,7 +87,7 @@ Three integration paths, all local and free:
 | Real Rust agent example | Rust / non-Python agents | [`docs/FOREIGN_AGENTS.md`](docs/FOREIGN_AGENTS.md) |
 | Agents written in VS Code | Credibility demo with your own code | [`docs/VSCODE_DEMO.md`](docs/VSCODE_DEMO.md) |
 | Multi-file startup agent | Generic `instrument()` — wrap a whole file in one line | [`examples/startup_agent/`](examples/startup_agent/) |
-| Your blog agent connected | Real user agent, no code changes | [`demo_agents/blog_update/CONNECT_GUIDE.md`](demo_agents/blog_update/CONNECT_GUIDE.md) |
+| Your blog agent connected | One command, zero code changes | [`demo_agents/blog_update/CONNECT_GUIDE.md`](demo_agents/blog_update/CONNECT_GUIDE.md) |
 
 Tiny example:
 

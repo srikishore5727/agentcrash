@@ -32,11 +32,20 @@ The sidebar has only three items: **Runs**, **Remote debugger**, **Connect agent
 
 ---
 
-## Step 2 — Run your agent through AgentCrash
+## Step 2 — Run your agent through AgentCrash (ONE command)
+
+**Double-click:**
+
+```
+C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
+```
+
+Or type one command:
 
 ```bash
-cd C:\Users\sriki\agentcrash\demo_agents\blog_update
-python run_with_agentcrash.py
+cd C:\Users\sriki\agentcrash
+set PYTHONPATH=sdk
+python -m agentcrash.cli run "C:\Users\sriki\agentcrash\demo_agents\blog_update" BlogUpdateAgent
 ```
 
 Terminal starts with:
@@ -47,21 +56,15 @@ AgentCrash run: run_XXXX  →  http://localhost:8000
 
 Then your agent runs normally.
 
-`run_with_agentcrash.py` did three things:
+That is the **entire integration** — zero code written by you. The one command:
 
-```python
-from agentcrash import AgentCrash, instrument
+- opens one AgentCrash run
+- finds your `agent.py` in that folder
+- wraps its tool functions automatically
+- calls your original `agent.main()`
+- closes the run and analyses it
 
-ac = AgentCrash()                          # connect
-ac.start("BlogUpdateAgent", "task")        # start one run
-
-traced = instrument(
-    agent, client=ac, pause=True,
-    skip_names={"main", "clean_text", "get_text", "parse_date"},
-)
-```
-
-It then replaces `fetch_feed`, `choose_article`, `make_reading_brief` and `build_html` with traced versions inside the module. Your `agent.py` calls them by name, so it needs no changes.
+Your `agent.py` is not changed.
 
 ---
 
@@ -130,7 +133,7 @@ A red arc means a value changed in a way a contract could not explain.
 1. Sidebar → **Remote debugger**
 2. Tool name: `choose_article`
 3. Click **Set breakpoints**
-4. Run `python run_with_agentcrash.py` again
+4. Double-click `RUN_WITH_AGENTCRASH.bat` again (or re-run the one command)
 
 The agent stops before choosing the article:
 
@@ -192,6 +195,6 @@ python -c "import sys; sys.path.insert(0,'backend'); from app import db; db.init
 | Thing | Path |
 |---|---|
 | Your agent | `demo_agents\blog_update\agent.py` (untouched) |
-| Connector | `demo_agents\blog_update\run_with_agentcrash.py` |
+| One-click launcher | `demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat` |
 | Guide | `demo_agents\blog_update\CONNECT_GUIDE.md` |
 | Dashboard | `http://localhost:8000` |

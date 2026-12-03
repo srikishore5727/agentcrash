@@ -88,26 +88,28 @@ python backend/run.py
 <p>Browser: <code>http://localhost:8000</code></p>
 <p>The sidebar has only three items: <strong>Runs</strong>, <strong>Remote debugger</strong>, <strong>Connect agent</strong>.</p>
 <hr />
-<h2 id="step-2-run-your-agent-through-agentcrash">Step 2 — Run your agent through AgentCrash</h2>
-<pre><code class="language-bash">cd C:\Users\sriki\agentcrash\demo_agents\blog_update
-python run_with_agentcrash.py
+<h2 id="step-2-run-your-agent-through-agentcrash-one-command">Step 2 — Run your agent through AgentCrash (ONE command)</h2>
+<p><strong>Double-click:</strong></p>
+<pre><code>C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
+</code></pre>
+<p>Or type one command:</p>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
+set PYTHONPATH=sdk
+python -m agentcrash.cli run &quot;C:\Users\sriki\agentcrash\demo_agents\blog_update&quot; BlogUpdateAgent
 </code></pre>
 <p>Terminal starts with:</p>
 <pre><code>AgentCrash run: run_XXXX  →  http://localhost:8000
 </code></pre>
 <p>Then your agent runs normally.</p>
-<p><code>run_with_agentcrash.py</code> did three things:</p>
-<pre><code class="language-python">from agentcrash import AgentCrash, instrument
-
-ac = AgentCrash()                          # connect
-ac.start(&quot;BlogUpdateAgent&quot;, &quot;task&quot;)        # start one run
-
-traced = instrument(
-    agent, client=ac, pause=True,
-    skip_names={&quot;main&quot;, &quot;clean_text&quot;, &quot;get_text&quot;, &quot;parse_date&quot;},
-)
-</code></pre>
-<p>It then replaces <code>fetch_feed</code>, <code>choose_article</code>, <code>make_reading_brief</code> and <code>build_html</code> with traced versions inside the module. Your <code>agent.py</code> calls them by name, so it needs no changes.</p>
+<p>That is the <strong>entire integration</strong> — zero code written by you. The one command:</p>
+<ul>
+<li>opens one AgentCrash run</li>
+<li>finds your <code>agent.py</code> in that folder</li>
+<li>wraps its tool functions automatically</li>
+<li>calls your original <code>agent.main()</code></li>
+<li>closes the run and analyses it</li>
+</ul>
+<p>Your <code>agent.py</code> is not changed.</p>
 <hr />
 <h2 id="step-3-see-your-run">Step 3 — See your run</h2>
 <p><img alt="Runs screen" src="screenshots/myagent-01-runs.png" /></p>
@@ -150,7 +152,7 @@ traced = instrument(
 <li>Sidebar → <strong>Remote debugger</strong></li>
 <li>Tool name: <code>choose_article</code></li>
 <li>Click <strong>Set breakpoints</strong></li>
-<li>Run <code>python run_with_agentcrash.py</code> again</li>
+<li>Double-click <code>RUN_WITH_AGENTCRASH.bat</code> again (or re-run the one command)</li>
 </ol>
 <p>The agent stops before choosing the article:</p>
 <p><img alt="Paused at breakpoint" src="screenshots/myagent-05-breakpoint.png" /></p>
@@ -225,8 +227,8 @@ python -c &quot;import sys; sys.path.insert(0,'backend'); from app import db; db
 <td><code>demo_agents\blog_update\agent.py</code> (untouched)</td>
 </tr>
 <tr>
-<td>Connector</td>
-<td><code>demo_agents\blog_update\run_with_agentcrash.py</code></td>
+<td>One-click launcher</td>
+<td><code>demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat</code></td>
 </tr>
 <tr>
 <td>Guide</td>

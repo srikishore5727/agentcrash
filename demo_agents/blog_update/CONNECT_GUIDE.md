@@ -1,104 +1,105 @@
-# Connect THIS agent to AgentCrash
+# Connect this agent — ONE command, zero code changes
 
-Your `agent.py` is **not changed**. A separate file does the connection:
-
-```
-blog_update/
-├── agent.py                  ← your code, untouched
-├── run_with_agentcrash.py    ← the connector
-└── CONNECT_GUIDE.md          ← this file
-```
+Your `agent.py` is **not edited**. You do not write a wrapper file.
 
 ---
 
-## 1. Start AgentCrash
+## 1. Start AgentCrash once
 
-```bash
-cd C:\Users\sriki\agentcrash
-python backend/run.py
+```bat
+C:\Users\sriki\agentcrash\start.bat
 ```
 
 Browser: `http://localhost:8000`
 
 ---
 
-## 2. Run your agent through AgentCrash
+## 2. Run your agent with AgentCrash
+
+**Double-click this file:**
+
+```
+C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
+```
+
+Or type one command:
 
 ```bash
-cd C:\Users\sriki\agentcrash\demo_agents\blog_update
-python run_with_agentcrash.py
+cd C:\Users\sriki\agentcrash
+set PYTHONPATH=sdk
+python -m agentcrash.cli run "C:\Users\sriki\agentcrash\demo_agents\blog_update" BlogUpdateAgent
 ```
 
-Output starts with:
+If you installed the SDK (`pip install -e C:\Users\sriki\agentcrash\sdk`), the command is simply:
 
-```
-AgentCrash run: run_XXXX  →  http://localhost:8000
-```
-
-Your agent then runs exactly as before. It fetches RSS feeds, picks an article, builds the HTML and opens the page.
-
----
-
-## 3. What the dashboard shows
-
-Open **Runs** → `BlogUpdateAgent` → **Timeline**:
-
-```
-1-6  fetch_feed        ✓  (each engineering blog)
-7    fetch_feed        ✗  (Uber returned HTTP 406 — real failure)
-8    choose_article    ✓
-9    make_reading_brief ✓
-10   build_html        ✓
-11   write_html        ✓
+```bash
+agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update BlogUpdateAgent
 ```
 
-Even though your agent's `try/except` handled the failed feed and finished successfully, AgentCrash still recorded that one feed failed. That is the point: **nothing is hidden**.
+That is the **entire integration**. No code to write.
 
 ---
 
-## 4. Add a breakpoint
+## 3. What that one command does
 
-1. Sidebar → **Remote debugger**
-2. Tool name: `choose_article` → **Set breakpoints**
-3. Run `python run_with_agentcrash.py` again
-4. The agent pauses before choosing the article
-5. The browser shows the exact input (the full list of articles)
-6. Click **Continue** — agent resumes
-7. Or click **Step over** — it advances one step and pauses again
+```
+agentcrash run <folder>
+        │
+        ├── opens one AgentCrash run
+        ├── finds your agent.py in that folder
+        ├── wraps its tool functions automatically
+        ├── runs your original agent.main()
+        └── closes the run + analyses it
+```
 
-You do not edit `agent.py`. The breakpoint is added from the dashboard.
-
----
-
-## 5. Change data live
-
-At the breakpoint, edit the input JSON in the browser, then click **Continue**. The agent uses your edited value.
+It skips `main` and tiny helpers automatically. Side effects are detected from tool names (`send`, `write`, `pay`, etc.).
 
 ---
 
-## 6. Root cause / evidence
+## 4. Dashboard
 
-Open the run → **Autopsy**:
+Open `http://localhost:8000` → **Runs** → `BlogUpdateAgent` → **Timeline**:
 
-- if a step failed, you see the exact step, error and evidence
-- if nothing broke, you see no invented problem
+```
+1-6   fetch_feed ✓
+7     fetch_feed ✗   (Uber HTTP 406 — real failure your try/except hid)
+8     choose_article ✓
+9     make_reading_brief ✓
+10    build_html ✓
+```
 
-Open **Causal graph** to see how data moved from feed → article → brief → HTML.
-
----
-
-## 7. Replay
-
-**Replay from step N** creates a new `[replay]` run from a safe checkpoint. Before `write_html` (a side effect), it pauses for approval. Click **Approve & resume**.
-
----
-
-## 8. What to say to judges
-
-> "This agent was written by me — plain Python, no framework. I did not change it. A separate wrapper wraps its tool functions once. Now I can see every feed call, including the one that failed silently, pause before any decision, change data and continue, and replay safely."
+Click any step to see input, output, error, time and cost.
 
 ---
 
-## 9. Important note
+## 5. Breakpoints
 
-Your agent has no deliberately injected bug. That is good — it proves the tool works on a real, normal agent. For a clear failure-and-fix story, use the two order agents in `demo_agents/buggy_agent` and `demo_agents/clean_agent`.
+1. **Remote debugger** → Tool name: `choose_article` → **Set breakpoints**
+2. Run the `.bat` again
+3. Agent pauses → edit JSON if you want → **Continue** or **Step over**
+
+---
+
+## 6. Autopsy / causal graph / replay
+
+- **Autopsy** — cause + evidence when something fails
+- **Causal graph** — how values moved through the workflow
+- **Replay from step N** — new `[replay]` run; approve before side effects
+
+---
+
+## 7. Judge line
+
+> "I did not change my agent or write a wrapper. One command — `agentcrash run <folder>` — connected it. Now I can see every tool call, including a feed failure my try/except hid, pause it live, change data, and replay safely."
+
+---
+
+## 8. Any other agent
+
+Same one command with any folder:
+
+```bash
+agentcrash run C:\path\to\your\agent_folder MyAgentName
+```
+
+No framework knowledge required. Python agents work directly. Other languages use three HTTP calls (`/api/ingest/start`, `/api/ingest/event`, `/api/ingest/finish`).
