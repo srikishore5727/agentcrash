@@ -102,7 +102,10 @@ class AgentCrash:
             "tool": tool,
             "input": inputs or {},
         }, timeout=600)
-        return result.get("input", inputs)
+        # A developer patch may only include the fields they want to change;
+        # merge it over the original inputs so no argument is lost.
+        patched = result.get("input") or {}
+        return {**(inputs or {}), **patched}
 
     def event(self, tool, input=None, output=None, status="success", error=None,
               duration_ms=0, cost_usd=0.0, cost_source="estimated",
