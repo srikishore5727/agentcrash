@@ -250,6 +250,71 @@ That is the complete integration. No framework changes. No API key. No rewrite.
 
 ---
 
+## PART 5B — Common confusions (read this slowly)
+
+### "Why did Replay make another run in the sidebar?"
+
+Because **replay never changes the original run**. It creates a **new copy** with `[replay]` in its name.
+
+```
+OrderAgent-BUGGY        ← original failed run (kept as proof)
+OrderAgent-BUGGY [replay] ← new recovery run
+```
+
+That is on purpose: you can always compare the broken original with the fixed replay. It is not a bug.
+
+### "Why does the replay say AWAITING APPROVAL and show 'No failure recorded'?"
+
+Because the replay is **paused before a side effect** (email or payment), not failed. It is waiting for you to say "yes, go ahead".
+
+Click the purple banner → **Replay & recovery** → **Approve & resume**. Then it finishes and shows SUCCESS.
+
+Autopsy shows "No failure recorded" because this replay run has not failed — it is just paused.
+
+### "What does 'Re-analyse trace / verified from recorded evidence' mean?"
+
+That button does **not** ask an AI to guess again. It simply re-checks the facts we already recorded:
+
+- what each tool received
+- what it returned
+- which values changed
+
+It then refreshes the finding. We renamed the button from "Find root cause" to "Re-analyse trace" so it is not misleading.
+
+### What the four tabs mean (kid version)
+
+| Tab | Kid explanation |
+|---|---|
+| **Timeline** | The video of what the agent did, step by step |
+| **Causal graph** | The map showing how a wrong value travelled from one step to another |
+| **Autopsy** | The doctor's report: what actually killed the agent and the proof |
+| **Replay & recovery** | The "try again from a safe point" button, with a safety lock on emails/payments |
+
+### "How do I actually add a breakpoint?"
+
+1. Click **Remote debugger** in the sidebar
+2. Type a tool name (e.g. `format_confirmation`) or a step number
+3. Click **Set breakpoints**
+4. Run your agent again
+5. It pauses. Edit the input JSON, then click **Continue** or **Step over**
+
+You do not add breakpoints in the agent code. You add them in our dashboard.
+
+### "Will this really work with a 1,000-line agent in many files?"
+
+Yes. You do not wrap 1,000 lines. You wrap **files that contain tools**:
+
+```python
+t_search = instrument(search_tools_file, client=ac, pause=True)
+t_actions = instrument(action_tools_file, client=ac, pause=True)
+```
+
+One `instrument()` call per file. Every public function in that file becomes traced and breakpoint-able. For a whole package, use `instrument_tree(package, client=ac)`.
+
+The agent's brain, prompts and framework stay untouched.
+
+---
+
 ## PART 6 — Non-Python agents
 
 ```

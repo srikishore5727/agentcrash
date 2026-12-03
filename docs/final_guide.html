@@ -311,6 +311,69 @@ except Exception as e:
 </tbody>
 </table>
 <hr />
+<h2 id="part-5b-common-confusions-read-this-slowly">PART 5B — Common confusions (read this slowly)</h2>
+<h3 id="why-did-replay-make-another-run-in-the-sidebar">"Why did Replay make another run in the sidebar?"</h3>
+<p>Because <strong>replay never changes the original run</strong>. It creates a <strong>new copy</strong> with <code>[replay]</code> in its name.</p>
+<pre><code>OrderAgent-BUGGY        ← original failed run (kept as proof)
+OrderAgent-BUGGY [replay] ← new recovery run
+</code></pre>
+<p>That is on purpose: you can always compare the broken original with the fixed replay. It is not a bug.</p>
+<h3 id="why-does-the-replay-say-awaiting-approval-and-show-no-failure-recorded">"Why does the replay say AWAITING APPROVAL and show 'No failure recorded'?"</h3>
+<p>Because the replay is <strong>paused before a side effect</strong> (email or payment), not failed. It is waiting for you to say "yes, go ahead".</p>
+<p>Click the purple banner → <strong>Replay &amp; recovery</strong> → <strong>Approve &amp; resume</strong>. Then it finishes and shows SUCCESS.</p>
+<p>Autopsy shows "No failure recorded" because this replay run has not failed — it is just paused.</p>
+<h3 id="what-does-re-analyse-trace-verified-from-recorded-evidence-mean">"What does 'Re-analyse trace / verified from recorded evidence' mean?"</h3>
+<p>That button does <strong>not</strong> ask an AI to guess again. It simply re-checks the facts we already recorded:</p>
+<ul>
+<li>what each tool received</li>
+<li>what it returned</li>
+<li>which values changed</li>
+</ul>
+<p>It then refreshes the finding. We renamed the button from "Find root cause" to "Re-analyse trace" so it is not misleading.</p>
+<h3 id="what-the-four-tabs-mean-kid-version">What the four tabs mean (kid version)</h3>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Kid explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Timeline</strong></td>
+<td>The video of what the agent did, step by step</td>
+</tr>
+<tr>
+<td><strong>Causal graph</strong></td>
+<td>The map showing how a wrong value travelled from one step to another</td>
+</tr>
+<tr>
+<td><strong>Autopsy</strong></td>
+<td>The doctor's report: what actually killed the agent and the proof</td>
+</tr>
+<tr>
+<td><strong>Replay &amp; recovery</strong></td>
+<td>The "try again from a safe point" button, with a safety lock on emails/payments</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-do-i-actually-add-a-breakpoint">"How do I actually add a breakpoint?"</h3>
+<ol>
+<li>Click <strong>Remote debugger</strong> in the sidebar</li>
+<li>Type a tool name (e.g. <code>format_confirmation</code>) or a step number</li>
+<li>Click <strong>Set breakpoints</strong></li>
+<li>Run your agent again</li>
+<li>It pauses. Edit the input JSON, then click <strong>Continue</strong> or <strong>Step over</strong></li>
+</ol>
+<p>You do not add breakpoints in the agent code. You add them in our dashboard.</p>
+<h3 id="will-this-really-work-with-a-1000-line-agent-in-many-files">"Will this really work with a 1,000-line agent in many files?"</h3>
+<p>Yes. You do not wrap 1,000 lines. You wrap <strong>files that contain tools</strong>:</p>
+<pre><code class="language-python">t_search = instrument(search_tools_file, client=ac, pause=True)
+t_actions = instrument(action_tools_file, client=ac, pause=True)
+</code></pre>
+<p>One <code>instrument()</code> call per file. Every public function in that file becomes traced and breakpoint-able. For a whole package, use <code>instrument_tree(package, client=ac)</code>.</p>
+<p>The agent's brain, prompts and framework stay untouched.</p>
+<hr />
 <h2 id="part-6-non-python-agents">PART 6 — Non-Python agents</h2>
 <pre><code>POST /api/ingest/start   {&quot;agent_name&quot;:&quot;MyAgent&quot;,&quot;task&quot;:&quot;...&quot;} → run_id
 POST /api/ingest/event   {&quot;run_id&quot;:..., &quot;step_id&quot;:1, &quot;tool&quot;:&quot;...&quot;, &quot;input&quot;:{}, &quot;output&quot;:{}}

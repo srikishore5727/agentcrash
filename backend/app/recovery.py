@@ -34,7 +34,7 @@ def replay_run(run_id, from_step=None, fixes=None,
     }
 
     with RunRecorder(
-        original["agent_name"],
+        f"{original['agent_name']} [replay]",
         (original.get("task") or "") + " [replay]",
         scenario="replay",
         run_id=new_id,

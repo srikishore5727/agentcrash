@@ -142,7 +142,7 @@ function Autopsy({ analysis, onFind, onReplay, busy }) {
           </div>
 
           <div className="flex flex-wrap gap-2 mt-6">
-            <Button variant="primary" icon={Search} onClick={onFind} disabled={busy}>Find root cause</Button>
+            <Button variant="primary" icon={Search} onClick={onFind} disabled={busy}>Re-analyse trace</Button>
             <Button variant="success" icon={RotateCcw} onClick={onReplay} disabled={busy || !cause?.step}>
               Replay from step {cause?.step ?? '—'}
             </Button>
@@ -295,7 +295,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
 
   const findRootCause = async () => {
     setBusy(true); setError('')
-    try { await api.post(`/runs/${runId}/analyze`); await load(); notify('Root cause verified from recorded evidence') }
+    try { await api.post(`/runs/${runId}/analyze`); await load(); notify('Analysis refreshed from recorded evidence — no new guess was made') }
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
@@ -364,6 +364,22 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
       </div>
 
       <ErrorBanner message={error} />
+
+      {run.status === 'paused' && (
+        <div className="rounded-lg border border-[var(--violet)]/40 bg-[var(--violet)]/[.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-[13px] font-semibold text-[#c4b5fd]">This run is paused, not failed</div>
+            <div className="text-[11px] text-[var(--muted)] mt-1">
+              {run.kind === 'replay'
+                ? 'This is a replay waiting for approval before a side effect (email/payment). Open "Replay & recovery" to approve it.'
+                : 'This run is waiting at a breakpoint. Open "Remote debugger" to inspect and continue it.'}
+            </div>
+          </div>
+          <Button variant="primary" icon={Play} onClick={() => setTab(run.kind === 'replay' ? 'replay' : 'timeline')}>
+            {run.kind === 'replay' ? 'Go to Replay & recovery' : 'Inspect this run'}
+          </Button>
+        </div>
+      )}
 
       <div className="flex gap-1 border-b border-[var(--border)] pb-px overflow-x-auto">
         {TABS.map((t) => {
