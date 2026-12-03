@@ -143,6 +143,20 @@ def run_detail(run_id: str):
     return run
 
 
+@app.delete("/api/runs")
+def delete_all_runs():
+    db.clear_all()
+    return {"ok": True, "deleted": "all runs"}
+
+
+@app.delete("/api/runs/{run_id}")
+def delete_one_run(run_id: str):
+    if not db.get_run(run_id):
+        return JSONResponse({"detail": "run not found"}, status_code=404)
+    db.delete_run(run_id)
+    return {"ok": True, "deleted": run_id}
+
+
 @app.get("/api/runs/{run_id}/events")
 def run_events(run_id: str):
     return db.list_events(run_id)

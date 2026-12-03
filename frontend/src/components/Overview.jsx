@@ -1,12 +1,12 @@
 import React from 'react'
-import { Activity, ArrowRight, Bug, CheckCircle2, PlugZap, RefreshCw, XCircle } from 'lucide-react'
+import { Activity, ArrowRight, Bug, CheckCircle2, PlugZap, RefreshCw, Trash2, XCircle } from 'lucide-react'
 import { api } from '../api'
 import { Button, EmptyState, Panel, StatCard, StatusBadge } from './ui'
 
 const DEMO_SCENARIOS = new Set(['seed', 'failure', 'loop', 'live-refund', 'live-loop', 'live-stale'])
 export const isRealRun = (run) => run && !DEMO_SCENARIOS.has(run.scenario)
 
-export default function Overview({ data, onOpenRun, onConnect, busy }) {
+export default function Overview({ data, onOpenRun, onConnect, onClearAll, onDelete }) {
   const runs = (data?.recent_runs || []).filter(isRealRun)
   const active = runs.filter((r) => r.status === 'running').length
   const failed = runs.filter((r) => r.status === 'failed').length
@@ -28,6 +28,9 @@ export default function Overview({ data, onOpenRun, onConnect, busy }) {
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" icon={PlugZap} onClick={onConnect}>Connect your agent</Button>
           <Button icon={RefreshCw} onClick={() => api.get('/overview')}>Refresh</Button>
+          {runs.length > 0 && (
+            <Button variant="danger" icon={Trash2} onClick={onClearAll}>Clear all traces</Button>
+          )}
         </div>
       </div>
 
@@ -58,6 +61,7 @@ export default function Overview({ data, onOpenRun, onConnect, busy }) {
                     <th className="px-3 py-3 font-medium">Status</th>
                     <th className="px-3 py-3 font-medium text-right">Steps</th>
                     <th className="px-5 py-3 font-medium text-right">Cause</th>
+                    <th className="px-2 py-3"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -74,6 +78,15 @@ export default function Overview({ data, onOpenRun, onConnect, busy }) {
                         {run.root_cause_step
                           ? <span className="mono text-[var(--amber)]">step {run.root_cause_step}</span>
                           : <span className="text-[var(--muted)]">—</span>}
+                      </td>
+                      <td className="px-2 py-3 text-right">
+                        <button
+                          title="Delete this trace"
+                          onClick={(e) => { e.stopPropagation(); onDelete(run) }}
+                          className="p-1.5 rounded-md text-[var(--muted)] hover:text-[var(--red)] hover:bg-[var(--red)]/10"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </td>
                     </tr>
                   ))}

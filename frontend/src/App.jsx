@@ -58,6 +58,25 @@ export default function App() {
   const openRun = (id) => { setRunId(id); setView('run') }
   const realRuns = (overview?.recent_runs || []).filter(isRealRun).slice(0, 6)
 
+  const clearAllTraces = async () => {
+    if (!window.confirm('Delete ALL traces? This cannot be undone.')) return
+    try {
+      await api.delete('/runs')
+      await refresh()
+      notify('All traces deleted')
+    } catch (e) { notify(e.message) }
+  }
+
+  const deleteTrace = async (run) => {
+    if (!window.confirm(`Delete trace ${run.run_id}?`)) return
+    try {
+      await api.delete(`/runs/${run.run_id}`)
+      await refresh()
+      if (runId === run.run_id) setView('overview')
+      notify(`Trace ${run.run_id} deleted`)
+    } catch (e) { notify(e.message) }
+  }
+
   return (
     <div className="flex h-full min-h-screen">
       <aside className="w-[236px] shrink-0 border-r border-[var(--border)] bg-[#080d17] flex flex-col sticky top-0 h-screen">
@@ -95,7 +114,13 @@ export default function App() {
       <main className="flex-1 min-w-0 overflow-auto">
         <div className="max-w-[1360px] mx-auto px-6 py-7">
           {view === 'overview' && (
-            <Overview data={overview} onOpenRun={openRun} onConnect={() => setView('connect')} />
+            <Overview
+              data={overview}
+              onOpenRun={openRun}
+              onConnect={() => setView('connect')}
+              onClearAll={clearAllTraces}
+              onDelete={deleteTrace}
+            />
           )}
           {view === 'connect' && <ConnectAgent notify={notify} />}
           {view === 'debug' && <RemoteDebugger notify={notify} />}

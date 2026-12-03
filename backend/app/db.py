@@ -289,6 +289,14 @@ def list_findings(run_id):
     return out
 
 
+def delete_run(run_id):
+    with connection() as conn:
+        conn.execute("DELETE FROM findings WHERE run_id=?", (run_id,))
+        conn.execute("DELETE FROM trace_values WHERE run_id=?", (run_id,))
+        conn.execute("DELETE FROM events WHERE run_id=?", (run_id,))
+        conn.execute("DELETE FROM runs WHERE run_id=?", (run_id,))
+
+
 def clear_all():
     with connection() as conn:
         conn.execute("DELETE FROM findings")
