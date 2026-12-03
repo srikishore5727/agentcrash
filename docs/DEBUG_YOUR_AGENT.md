@@ -182,6 +182,19 @@ That list is exactly AgentCrash.
 
 ---
 
+## Real LLM agent example (no framework)
+
+`examples/simple_llm_agent/` is the plain OpenAI tool-calling agent from the tutorial, with AgentCrash added. It runs with a local mock LLM if you have no API key, so you can test everything for free:
+
+```bash
+cd examples/simple_llm_agent
+python agent.py
+```
+
+Then set a breakpoint on `read_file`, run `read notes.txt`, patch the filename in the browser, and Continue.
+
+---
+
 ## 30-second explanation to anyone
 
 > "Add `@ac.traced` to your tools, run your agent, open our dashboard. You get a step-by-step trace, the real root cause with evidence, breakpoints where you can change data live, and safe replay. It works with any language through three HTTP calls. Local, free, open source."

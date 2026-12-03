@@ -162,7 +162,9 @@ class AgentCrash:
                 started = time.perf_counter()
                 status, error, result = "success", None, None
                 try:
-                    result = fn(*args, **kwargs)
+                    # Call with the bound (and possibly patched) inputs so a
+                    # breakpoint edit actually changes what the tool executes.
+                    result = fn(**inputs)
                     return result
                 except Exception as exc:  # noqa: BLE001
                     status, error = "failed", f"{type(exc).__name__}: {exc}"
