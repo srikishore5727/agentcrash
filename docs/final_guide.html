@@ -1,0 +1,514 @@
+<!doctype html><html><head><meta charset='utf-8'><title>AgentCrash Final Guide</title><style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.5; color: #1e293b;
+  margin: 0; padding: 0;
+}
+.cover { text-align: center; padding-top: 105mm; page-break-after: always; }
+.cover .brand { font-size: 13pt; letter-spacing: .35em; color: #0891b2; font-weight: 700; }
+.cover h1 { font-size: 31pt; margin: 14px 0 6px; color: #0f172a; border: 0; }
+.cover .tagline { font-size: 14pt; color: #0e7490; margin-bottom: 28px; }
+.cover .meta { font-size: 10pt; color: #475569; line-height: 1.9; }
+.cover .features { margin: 34px auto 0; max-width: 130mm; text-align: left; font-size: 9.5pt;
+  border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 22px; background: #f8fafc; }
+.cover .features li { margin: 4px 0; }
+.toc { page-break-after: always; }
+.toc h1 { border: 0; }
+.toc ol { font-size: 10.5pt; line-height: 2; }
+.toc li { margin: 4px 0; }
+.doc { page-break-before: always; }
+.doc > h1:first-child { font-size: 21pt; color: #0e7490; border-bottom: 3px solid #22d3ee;
+  padding-bottom: 8px; margin-top: 0; }
+h1 { font-size: 17pt; color: #0e7490; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; }
+h2 { font-size: 13.5pt; color: #075985; margin-top: 20px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #334155; margin-top: 16px; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+strong { color: #0f172a; }
+a { color: #0891b2; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt;
+  background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 1px 3px; }
+pre { background: #0d1424; color: #dbeafe; border-radius: 7px; padding: 10px 12px;
+  font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+  page-break-inside: avoid; border: 1px solid #1e293b; }
+pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px;
+  font-size: 8.4pt; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #e0f2fe; color: #075985; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { border-left: 4px solid #22d3ee; margin: 10px 0; padding: 6px 12px;
+  background: #f0f9ff; color: #0c4a6e; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 10px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
+.footer-note { margin-top: 30px; padding: 12px; border: 1px solid #cbd5e1;
+  background: #f8fafc; border-radius: 6px; font-size: 8.6pt; color: #475569; }
+</style></head><body>
+<div class="cover">
+  <div class="brand">HACKATHON SHOWCASE</div>
+  <h1>AgentCrash</h1>
+  <div class="tagline">Final Guide — from zero to demo</div>
+  <div class="meta">
+    Start here. Follow it in order. Everything you need is inside.<br>
+    github.com/srikishore5727/agentcrash
+  </div>
+  <div class="features">
+    <b>You will learn</b>
+    <ol>
+      <li>What an AI agent is and why it is hard to debug</li>
+      <li>How to run the two demo agents (broken and clean)</li>
+      <li>How to find the real cause with evidence</li>
+      <li>How to pause, patch data, continue and step over</li>
+      <li>How any friend can connect their own agent</li>
+      <li>Exactly what to say to judges</li>
+    </ol>
+  </div>
+</div>
+<section class='doc'><h1 id="agentcrash-final-showcase-guide">AgentCrash — Final Showcase Guide</h1>
+<p><strong>Read this only. It covers everything you need for tomorrow.</strong></p>
+<hr />
+<h2 id="part-1-what-is-agentcrash-explain-like-you-are-15">PART 1 — What is AgentCrash? (explain like you are 15)</h2>
+<p>A <strong>chatbot</strong> answers. An <strong>agent</strong> does work.</p>
+<pre><code>You: &quot;Process this refund and email the customer.&quot;
+
+Agent:
+  search order → check policy → call payment API → write email → send email
+</code></pre>
+<p>Each action is a <strong>tool call</strong>. Agents can do many actions before they fail.</p>
+<p>A normal log says:</p>
+<pre><code>ERROR: send_email failed
+</code></pre>
+<p>But the real mistake might have happened three steps earlier — the agent quietly changed <code>₹5,000</code> into <code>$5,000</code>. The email API only rejected it at the end.</p>
+<p><strong>AgentCrash is a debugger for AI agents.</strong> Like GDB for C programs:</p>
+<table>
+<thead>
+<tr>
+<th>GDB</th>
+<th>AgentCrash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break 5</code></td>
+<td>Breakpoint on step 5 or a tool name</td>
+</tr>
+<tr>
+<td><code>print x</code></td>
+<td>Watch variables / step inspector</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td>Step over</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>Continue with patched data</td>
+</tr>
+<tr>
+<td>backtrace</td>
+<td>Execution timeline</td>
+</tr>
+<tr>
+<td>re-run after fix</td>
+<td>Replay from a checkpoint</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One line to say:</strong></p>
+<blockquote>
+<p>"Logs show the crash. AgentCrash shows the chain that caused the crash — and lets you fix it live."</p>
+</blockquote>
+<hr />
+<h2 id="part-2-start-the-product">PART 2 — Start the product</h2>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
+python backend/run.py
+</code></pre>
+<p>Open <strong>http://localhost:8000</strong></p>
+<p>The sidebar has only three items:</p>
+<ul>
+<li><strong>Runs</strong> — only agents you connect</li>
+<li><strong>Remote debugger</strong> — breakpoints and live control</li>
+<li><strong>Connect agent</strong> — copy-paste code</li>
+</ul>
+<p>Nothing fake. No demo buttons. No cost card.</p>
+<hr />
+<h2 id="part-3-demo-with-the-two-agents-i-created">PART 3 — Demo with the two agents I created</h2>
+<p>They are here:</p>
+<pre><code>C:\Users\sriki\agentcrash\demo_agents\
+├── buggy_agent\main.py
+├── clean_agent\main.py
+└── core\              (shared tools in multiple files)
+</code></pre>
+<p>Real workflow: find order → check stock → calculate total → format confirmation → charge card → email customer.</p>
+<h3 id="step-1-run-the-broken-agent">Step 1 — Run the broken agent</h3>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash\demo_agents\buggy_agent
+python main.py
+</code></pre>
+<p>Output:</p>
+<pre><code>❌ Agent failed: INVALID_CURRENCY: gateway expects INR, got USD for order 9281
+</code></pre>
+<p><strong>Say:</strong> "The log only tells me the payment failed. It does not tell me why."</p>
+<h3 id="step-2-show-the-diagnosis">Step 2 — Show the diagnosis</h3>
+<p>Browser → <strong>Runs</strong> → <code>OrderAgent-BUGGY</code> → <strong>Autopsy</strong></p>
+<pre><code>Cause: In-step context transformation: currency INR → USD
+Origin: step 5 (format_confirmation)
+Visible failure: step 6 (charge_card)
+Confidence: 94%
+</code></pre>
+<p>Evidence chain:</p>
+<ul>
+<li>step 5 received <code>currency: "INR"</code></li>
+<li>step 5 emitted <code>currency: "USD"</code></li>
+<li>generated text contained <code>$</code></li>
+</ul>
+<p><strong>Say:</strong> "The error appeared at step 6. The mistake happened at step 5. That is the whole problem we solve."</p>
+<h3 id="step-3-causal-graph">Step 3 — Causal graph</h3>
+<p>Click <strong>Causal graph</strong>. Point at the red arc from step 5 to step 6.</p>
+<p><strong>Say:</strong> "This shows how the bad value travelled."</p>
+<h3 id="step-4-breakpoint-live-patch-wow-moment">Step 4 — Breakpoint + live patch (wow moment)</h3>
+<p>Sidebar → <strong>Remote debugger</strong> → Tool name: <code>format_confirmation</code> → <strong>Set breakpoints</strong></p>
+<p>Run the buggy agent again. It pauses. The browser shows:</p>
+<pre><code class="language-json">{&quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;, &quot;buggy&quot;: true}
+</code></pre>
+<p>Change only <code>"buggy": false</code> (or set currency to INR) → <strong>Continue</strong>.</p>
+<p>Verified output:</p>
+<pre><code>🔧 format_confirmation
+🔧 charge_card
+🔧 send_email
+✅ Agent finished successfully.
+</code></pre>
+<p><strong>Say:</strong> "We stopped a live agent, changed its data, and continued — without editing code."</p>
+<h3 id="step-5-step-over">Step 5 — Step over</h3>
+<p>Set the breakpoint again → run → click <strong>Step over</strong>. It advances one tool and pauses again.</p>
+<h3 id="step-6-replay">Step 6 — Replay</h3>
+<p>Open the original failed run → <strong>Replay from step 5</strong> → replay pauses before <code>charge_card</code> (side effect) → <strong>Approve &amp; resume</strong> → compare FAILED vs SUCCESS.</p>
+<p><strong>Say:</strong> "We never replay destructive actions blindly."</p>
+<h3 id="step-7-no-false-alarms">Step 7 — No false alarms</h3>
+<pre><code class="language-bash">cd ..\clean_agent
+python main.py
+</code></pre>
+<p>Open the clean run: all green, <strong>zero findings</strong>.</p>
+<p><strong>Say:</strong> "Same agent, no bug, no invented problems."</p>
+<hr />
+<h2 id="part-4-if-a-judge-says-create-an-agent-and-connect-it-now">PART 4 — If a judge says: "Create an agent and connect it now"</h2>
+<p>Do this. It takes 2 minutes.</p>
+<h3 id="1-install-sdk">1. Install SDK</h3>
+<pre><code class="language-bash">pip install -e C:\Users\sriki\agentcrash\sdk
+</code></pre>
+<h3 id="2-in-the-agents-main-file">2. In the agent's main file</h3>
+<pre><code class="language-python">from agentcrash import AgentCrash, instrument
+
+ac = AgentCrash()                       # connect
+run_id = ac.start(&quot;MyAgent&quot;, &quot;task&quot;)    # start a run
+</code></pre>
+<h3 id="3-wrap-every-tools-file-one-line-per-file">3. Wrap every tools file (one line per file)</h3>
+<pre><code class="language-python">from my_agent.tools import search, actions
+
+t_search = instrument(search, client=ac, pause=True)
+t_actions = instrument(actions, client=ac, pause=True)
+</code></pre>
+<p>All public functions in each file become traced and breakpoint-able. Side effects are detected automatically from names like <code>send</code>, <code>pay</code>, <code>charge</code>, <code>write</code>, <code>delete</code>, <code>post</code>.</p>
+<p>Use the wrapped objects in the agent loop:</p>
+<pre><code class="language-python">result = t_search.search_db(&quot;...&quot;)
+t_actions.send_email(&quot;user@example.com&quot;, &quot;done&quot;)
+</code></pre>
+<p><strong>Rule:</strong> every tool call that must appear in the trace goes through <code>t_search</code> / <code>t_actions</code>.</p>
+<h3 id="4-record-model-calls-if-any">4. Record model calls (if any)</h3>
+<pre><code class="language-python">from agentcrash import price_usage
+
+ac.event(
+    &quot;llm_call&quot;,
+    {&quot;model&quot;: MODEL},
+    {&quot;content&quot;: message.content or &quot;&quot;},
+    cost_usd=price_usage(MODEL, usage.prompt_tokens, usage.completion_tokens),
+    cost_source=&quot;measured&quot;,
+)
+</code></pre>
+<h3 id="5-finish">5. Finish</h3>
+<pre><code class="language-python">try:
+    run_agent()
+    ac.finish(&quot;success&quot;)
+except Exception as e:
+    ac.finish(&quot;failed&quot;, error=str(e))
+</code></pre>
+<h3 id="6-run-the-agent">6. Run the agent</h3>
+<p>The dashboard refreshes every 3 seconds. Click <strong>Runs</strong> → the new run.</p>
+<p>That is the complete integration. No framework changes. No API key. No rewrite.</p>
+<hr />
+<h2 id="part-5-all-features-where-to-click">PART 5 — All features, where to click</h2>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>Where</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See all steps</td>
+<td>Runs → click run → Timeline</td>
+<td>Full flow from start to end</td>
+</tr>
+<tr>
+<td>Inspect one step</td>
+<td>Click step</td>
+<td>Input, output, error, latency, cost</td>
+</tr>
+<tr>
+<td>Pause before a tool</td>
+<td>Remote debugger → set tool name → Run again</td>
+<td>Agent stops before that tool</td>
+</tr>
+<tr>
+<td>Change data live</td>
+<td>Pause card → edit JSON → Continue</td>
+<td>Agent uses your edited input</td>
+</tr>
+<tr>
+<td>Advance one step</td>
+<td>Pause card → Step over</td>
+<td>Moves one step, pauses again</td>
+</tr>
+<tr>
+<td>Find real cause</td>
+<td>Autopsy tab</td>
+<td>Earliest step + evidence + confidence</td>
+</tr>
+<tr>
+<td>See propagation</td>
+<td>Causal graph tab</td>
+<td>Red arc shows bad value path</td>
+</tr>
+<tr>
+<td>Fix from checkpoint</td>
+<td>Replay from step N</td>
+<td>Safe prefix + approval for side effects</td>
+</tr>
+<tr>
+<td>Detect loops</td>
+<td>Contract C2</td>
+<td>Repeated identical tool calls flagged</td>
+</tr>
+<tr>
+<td>Detect stale data</td>
+<td>Contract C5</td>
+<td>Old cache value consumed</td>
+</tr>
+<tr>
+<td>Detect runaway</td>
+<td>Contract C3</td>
+<td>30+ calls or high cost</td>
+</tr>
+<tr>
+<td>Non-Python agents</td>
+<td>3 HTTP calls</td>
+<td>Any language works</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-6-non-python-agents">PART 6 — Non-Python agents</h2>
+<pre><code>POST /api/ingest/start   {&quot;agent_name&quot;:&quot;MyAgent&quot;,&quot;task&quot;:&quot;...&quot;} → run_id
+POST /api/ingest/event   {&quot;run_id&quot;:..., &quot;step_id&quot;:1, &quot;tool&quot;:&quot;...&quot;, &quot;input&quot;:{}, &quot;output&quot;:{}}
+POST /api/ingest/finish  {&quot;run_id&quot;:..., &quot;status&quot;:&quot;failed&quot;, &quot;error&quot;:&quot;...&quot;}
+</code></pre>
+<p>Breakpoint:</p>
+<pre><code>POST /api/debug/pause
+{&quot;run_id&quot;:..., &quot;step&quot;:1, &quot;tool&quot;:&quot;send_email&quot;, &quot;input&quot;:{}}
+</code></pre>
+<p>Works for Rust, Go, Java, JavaScript and any framework.</p>
+<hr />
+<h2 id="part-7-what-to-say-memorise">PART 7 — What to say (memorise)</h2>
+<h3 id="opening">Opening</h3>
+<blockquote>
+<p>"An AI agent performs eight real actions and then fails. The log says only <code>INVALID_CURRENCY</code>. What happened during those eight actions? That is the problem AgentCrash solves."</p>
+</blockquote>
+<h3 id="after-diagnosis">After diagnosis</h3>
+<blockquote>
+<p>"The error appeared at step 6, but the cause was step 5. We prove it with evidence, not an AI guess."</p>
+</blockquote>
+<h3 id="after-breakpoint-patch">After breakpoint patch</h3>
+<blockquote>
+<p>"We stopped a live agent, changed its data, and continued — like GDB for AI agents."</p>
+</blockquote>
+<h3 id="closing">Closing</h3>
+<blockquote>
+<p>"If an agent performs 50 actions and fails on action 50, would you rather read 500 lines of logs, or click the exact action that caused the failure? That's AgentCrash."</p>
+</blockquote>
+<h3 id="local-now-line">Local-now line</h3>
+<blockquote>
+<p>"As of today it runs locally with zero cost. We are hardening it for production and public hosting next."</p>
+</blockquote>
+<hr />
+<h2 id="part-8-judge-qa-short-answers">PART 8 — Judge Q&amp;A (short answers)</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is this just logging?</td>
+<td>Logs show the crash; we show the chain and let you fix it live.</td>
+</tr>
+<tr>
+<td>Why not LangSmith?</td>
+<td>They trace and evaluate. We debug, intervene and recover.</td>
+</tr>
+<tr>
+<td>Is the diagnosis AI-generated?</td>
+<td>No. Deterministic contracts + evidence. AI explanation is optional.</td>
+</tr>
+<tr>
+<td>Can it stop a live agent?</td>
+<td>The runtime API has a kill switch; breakpoint-based control is shown live.</td>
+</tr>
+<tr>
+<td>Can you patch data live?</td>
+<td>Yes — edit JSON in the pause card and continue.</td>
+</tr>
+<tr>
+<td>Duplicate payments/emails?</td>
+<td>Replay pauses at side effects with an idempotency key.</td>
+</tr>
+<tr>
+<td>Our framework?</td>
+<td>Python SDK or 3 HTTP calls — any framework/language.</td>
+</tr>
+<tr>
+<td>Cost?</td>
+<td>$0 for AgentCrash. Agent cost is measured or clearly labelled estimated.</td>
+</tr>
+<tr>
+<td>Secure?</td>
+<td>Local-first today; API key, CORS and redaction available; accounts next.</td>
+</tr>
+<tr>
+<td>Can it replay any agent?</td>
+<td>Only replay-safe steps; destructive actions are gated.</td>
+</tr>
+<tr>
+<td>What if no rule fires?</td>
+<td>We say so and point at the failing step. No fake answer.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-9-if-something-goes-wrong">PART 9 — If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser blank</td>
+<td>Check <code>python backend/run.py</code> is running</td>
+</tr>
+<tr>
+<td>Agent run not shown</td>
+<td>Wait 3 seconds; dashboard auto-refreshes</td>
+</tr>
+<tr>
+<td>Breakpoint not hit</td>
+<td>Check exact tool name; click Set again</td>
+</tr>
+<tr>
+<td>Patch JSON error</td>
+<td>Use valid JSON with double quotes</td>
+</tr>
+<tr>
+<td>Agent stuck at pause</td>
+<td>Click Continue or Stop your agent process</td>
+</tr>
+<tr>
+<td>Dashboard has old runs</td>
+<td>Clear with the command below</td>
+</tr>
+<tr>
+<td>Forgot what to say</td>
+<td>Read the "What to say" section</td>
+</tr>
+</tbody>
+</table>
+<p>Clear traces:</p>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
+python -c &quot;import sys; sys.path.insert(0,'backend'); from app import db; db.init_db(); db.clear_all()&quot;
+</code></pre>
+<hr />
+<h2 id="part-10-final-checklist">PART 10 — Final checklist</h2>
+<ul>
+<li>[ ] <code>python backend/run.py</code> running</li>
+<li>[ ] Browser at <code>http://localhost:8000</code></li>
+<li>[ ] Runs screen empty before demo</li>
+<li>[ ] Buggy agent fails with <code>INVALID_CURRENCY</code></li>
+<li>[ ] Autopsy shows step 5 root cause</li>
+<li>[ ] Causal graph shows red arc</li>
+<li>[ ] Breakpoint on <code>format_confirmation</code> pauses</li>
+<li>[ ] Patch <code>buggy:false</code> → agent succeeds</li>
+<li>[ ] Replay → approve → SUCCESS</li>
+<li>[ ] Clean agent → zero findings</li>
+<li>[ ] Problem Statement PDF ready</li>
+<li>[ ] Practise opening and closing lines once</li>
+</ul>
+<hr />
+<h2 id="files-you-may-need">Files you may need</h2>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repo</td>
+<td><code>C:\Users\sriki\agentcrash</code></td>
+</tr>
+<tr>
+<td>Problem statement PDF</td>
+<td><code>AgentCrash_Problem_Statement.pdf</code></td>
+</tr>
+<tr>
+<td>Full handbook</td>
+<td><code>AgentCrash_Handbook.pdf</code></td>
+</tr>
+<tr>
+<td>Demo PDF</td>
+<td><code>AgentCrash_LIVE_DEMO.pdf</code></td>
+</tr>
+<tr>
+<td>Two agents</td>
+<td><code>demo_agents\</code></td>
+</tr>
+<tr>
+<td>Connect-your-agent guide</td>
+<td><code>docs\CONNECT_MY_AGENT.md</code></td>
+</tr>
+<tr>
+<td>Generic startup example</td>
+<td><code>examples\startup_agent\</code></td>
+</tr>
+<tr>
+<td>Real LLM agent example</td>
+<td><code>examples\simple_llm_agent\</code></td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>https://github.com/srikishore5727/agentcrash</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="the-truth-to-remember">The truth to remember</h2>
+<p>You are not presenting a dashboard. You are presenting a <strong>debugger for software that acts on its own</strong>.</p>
+<p><strong>Run → Inspect → Diagnose → Pause → Patch → Continue → Replay → Recover.</strong></p>
+<p>That is AgentCrash. You are ready.</p></section></body></html>
