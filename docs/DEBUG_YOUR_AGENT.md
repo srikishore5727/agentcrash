@@ -142,6 +142,18 @@ Rust, Go, Java, JavaScript — all work. See `docs/FOREIGN_AGENTS.md`.
 
 ---
 
+## The screen is deliberately simple
+
+The sidebar has only three items:
+
+- **Runs** — agents you connected, nothing pre-loaded
+- **Remote debugger** — set breakpoints, inspect and patch paused agents
+- **Connect agent** — the copy-paste code
+
+There are no demo buttons, no built-in agents and no cost card. Only runs from agents you actually connect appear.
+
+---
+
 ## What you do NOT need
 
 You do **not** need:
