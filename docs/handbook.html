@@ -72,6 +72,7 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
 <div class="toc">
   <h1>Table of contents</h1>
   <ol>
+    <li>5-8 Minute Showcase — the exact timed run of show with words, clicks and recovery table</li>
     <li>Live Demo Video Script — scene-by-scene walkthrough with real screenshots and outputs</li>
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>
     <li>Quick Cheatsheet — one-page command and workflow reference</li>
@@ -86,7 +87,318 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
     Use the demo script while presenting.
   </div>
 </div>
-<section class="doc"><h1>Live Demo Video Script (start here)</h1><h1 id="agentcrash-live-demo-walkthrough-video-script">AgentCrash — Live Demo Walkthrough (Video Script)</h1>
+<section class="doc"><h1>5-8 Minute Showcase Run of Show (start here)</h1><h1 id="agentcrash-5-to-8-minute-showcase-run-of-show">AgentCrash — 5 to 8 Minute Showcase (Run of Show)</h1>
+<p><strong>This is the only document you need on demo day.</strong>
+Follow it in order. The words in <strong>"Say:"</strong> blocks are what you speak. The commands and clicks are what you do.</p>
+<p>Everything runs locally. We say plainly: <em>"today it runs locally; next we are hardening it for production and public hosting."</em></p>
+<hr />
+<h2 id="before-you-walk-in-2-minutes">Before you walk in (2 minutes)</h2>
+<ul>
+<li>[ ] Terminal open in <code>C:\Users\sriki\agentcrash</code></li>
+<li>[ ] <code>python backend/run.py</code> running</li>
+<li>[ ] Browser at <strong>http://localhost:8000</strong> (Overview screen)</li>
+<li>[ ] <code>AgentCrash_SHOWCASE.pdf</code> open on another screen or printed</li>
+<li>[ ] Demo data clean: Overview shows Active 0, Success 2, Failed 2, Critical 1, Cost $0.22</li>
+<li>[ ] Practise these 4 commands once:
+  <code>python examples/refund_agent.py --bug
+  python examples/refund_agent.py --clean
+  python examples/travel_agent.py --loop
+  python examples/travel_agent.py --clean</code></li>
+</ul>
+<p>If the dashboard is cluttered: click <strong>Overview → Reset</strong>.</p>
+<hr />
+<h2 id="the-timing-map">The timing map</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Scene</th>
+<th>Screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00–0:40</td>
+<td>The problem story</td>
+<td>No screen — just talk</td>
+</tr>
+<tr>
+<td>0:40–1:20</td>
+<td>What we built + local positioning</td>
+<td>Dashboard overview</td>
+</tr>
+<tr>
+<td>1:20–2:40</td>
+<td>Agent 1 fails — diagnose with evidence</td>
+<td>Timeline → Autopsy → Causal graph</td>
+</tr>
+<tr>
+<td>2:40–3:40</td>
+<td>Breakpoint + live patch + replay</td>
+<td>Agent Lab → Pause card → Replay</td>
+</tr>
+<tr>
+<td>3:40–4:40</td>
+<td>Agent 1 clean — no false alarms</td>
+<td>Clean timeline</td>
+</tr>
+<tr>
+<td>4:40–5:40</td>
+<td>Agent 2 loop + kill switch</td>
+<td>Loop timeline / Live monitor</td>
+</tr>
+<tr>
+<td>5:40–6:40</td>
+<td>"Use it with my agent"</td>
+<td>Integration snippets</td>
+</tr>
+<tr>
+<td>6:40–7:20</td>
+<td>Architecture + why we win</td>
+<td>Talk + contract engine screen</td>
+</tr>
+<tr>
+<td>7:20–8:00</td>
+<td>Closing + questions</td>
+<td>Overview</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="000040-open-with-the-problem-no-screen">0:00–0:40 — Open with the problem (no screen)</h2>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"Imagine an AI agent that searches a customer, checks a refund policy, issues a refund and sends an email. It performs eight real actions — and then fails. Your production log says only: <code>INVALID_CURRENCY</code>.</p>
+<p>What happened during those eight actions? The error appeared at step seven, but the mistake happened at step six. Logs show the crash. They don't show the chain that caused it.</p>
+<p>That is the problem AgentCrash solves."</p>
+</blockquote>
+<p>Pause. Then:</p>
+<blockquote>
+<p>"We built a debugger for AI agents — like GDB, but for software that acts on its own."</p>
+</blockquote>
+<hr />
+<h2 id="040120-dashboard-honest-positioning">0:40–1:20 — Dashboard + honest positioning</h2>
+<p>Show the <strong>Overview</strong> screen.</p>
+<p><img alt="Overview" src="screenshots/demo-01-overview.png" /></p>
+<p><strong>Say, pointing at each card:</strong></p>
+<blockquote>
+<p>"Active agents: none running right now. Successful runs: two. Failed runs: two — both with full traces. Critical errors: one — that means one finding backed by hard evidence. Agent cost: 22 cents, clearly labelled estimated, because these are scripted demo steps. Our own infrastructure costs zero."</p>
+</blockquote>
+<p>Then the positioning line:</p>
+<blockquote>
+<p>"As of today this runs completely locally — no cloud, no API key, no account, no internet needed. That is why it is fast and free to demonstrate. We are now hardening it for production: API keys, multi-user accounts and hosted persistence are on the roadmap."</p>
+</blockquote>
+<hr />
+<h2 id="120240-agent-1-a-real-agent-that-goes-wrong">1:20–2:40 — Agent 1: a real agent that goes wrong</h2>
+<p>In the terminal:</p>
+<pre><code class="language-bash">python examples/refund_agent.py --bug
+</code></pre>
+<p><strong>Real output appears:</strong></p>
+<pre><code>Run: run_XXXX   fault=ON
+Agent failed: INVALID_CURRENCY: expected INR, got USD
+Diagnosis: In-step context transformation: currency INR → USD
+Confidence: 94%
+</code></pre>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"This is a real Python agent. Real function calls. The bug was injected inside the email-writing tool — nobody pre-recorded this."</p>
+</blockquote>
+<p>Switch to browser. Click <strong>RefundAgent</strong> run in the sidebar → <strong>Timeline</strong>.</p>
+<p><img alt="Failed timeline" src="screenshots/demo-02-failed-timeline.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"Steps one through five are fine. Step seven fails. But look at step six — that is where the mistake is."</p>
+</blockquote>
+<p>Click step 6 → step inspector shows input <code>INR</code>, output <code>USD</code>.</p>
+<p>Click <strong>Autopsy</strong> tab.</p>
+<p><img alt="Autopsy" src="screenshots/demo-03-autopsy.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"The diagnosis: in-step context transformation, INR to USD, 94% evidence confidence. Origin: step six. Visible failure: step seven. And here is the evidence chain: received INR, emitted USD, and the email body contains a dollar sign. Evidence first, interpretation second — we do not ask an AI to guess."</p>
+</blockquote>
+<p>Click <strong>Causal graph</strong>.</p>
+<p><img alt="Graph" src="screenshots/agentcrash-graph.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"The red arc shows how the bad value travelled from step six into step seven. That is impact, not just an error."</p>
+</blockquote>
+<hr />
+<h2 id="240340-the-wow-moment-breakpoints-replay">2:40–3:40 — The wow moment: breakpoints + replay</h2>
+<p>Go to <strong>Agent lab</strong> → Debugger → <strong>Breakpoint steps = 7</strong> → <strong>Set</strong> → <strong>Run live agent</strong>.</p>
+<p>Agent pauses before <code>send_email</code>.</p>
+<p><img alt="Breakpoint" src="screenshots/agentcrash-breakpoint.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"We stopped a live agent before the failing tool. This is a real breakpoint — the agent has not executed this step yet."</p>
+</blockquote>
+<p>Edit the JSON in the pause box: change <code>"currency": "USD"</code> to <code>"currency": "INR"</code> → <strong>Continue</strong>.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"We changed its data while it was paused, and continued. The email succeeds — without changing a single line of agent code. That is GDB-style debugging for AI agents."</p>
+</blockquote>
+<p>Now run it again without a breakpoint so it fails. Then <strong>Replay from step 6</strong> → <strong>Approve &amp; resume</strong>.</p>
+<p><img alt="Replay success" src="screenshots/agentcrash-replay-success.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"Replay restarts from a safe checkpoint. Before the email, it pauses at an idempotency gate — we never duplicate a real-world side effect. After approval: USD became INR, the email was sent, FAILED became SUCCESS."</p>
+</blockquote>
+<hr />
+<h2 id="340440-agent-1-clean-no-false-alarms">3:40–4:40 — Agent 1 clean: no false alarms</h2>
+<p>Terminal:</p>
+<pre><code class="language-bash">python examples/refund_agent.py --clean
+</code></pre>
+<p><strong>Real output:</strong></p>
+<pre><code>Agent finished successfully.
+Diagnosis: none
+Confidence: 0%
+</code></pre>
+<p>Open the clean run.</p>
+<p><img alt="Clean timeline" src="screenshots/demo-04-clean-timeline.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"Same agent, bug off. Seven steps, all successful, zero findings. We don't invent problems. If no contract fires, we say so."</p>
+</blockquote>
+<hr />
+<h2 id="440540-agent-2-succeeds-but-wastes-money">4:40–5:40 — Agent 2: succeeds but wastes money</h2>
+<p>Terminal:</p>
+<pre><code class="language-bash">python examples/travel_agent.py --loop
+</code></pre>
+<p><strong>Real output:</strong></p>
+<pre><code>Agent finished successfully (task succeeded).
+Findings: 1
+  [CRITICAL] Loop detected: search_flights repeated 6 times
+</code></pre>
+<p>Open the run → Autopsy.</p>
+<p><img alt="Loop autopsy" src="screenshots/demo-06-loop-autopsy.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"This agent booked the flight successfully — but it searched six times with the same input. Wasted API calls, wasted money. We catch silent waste even when there is no crash."</p>
+</blockquote>
+<p>Then <strong>Agent lab → Runaway search agent → Run live agent → Stop agent</strong>.</p>
+<p><img alt="Killed" src="screenshots/agentcrash-live-killed.png" /></p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"And when an agent is truly out of control, we detect the loop live and stop it at the last safe checkpoint."</p>
+</blockquote>
+<p>Run clean version:</p>
+<pre><code class="language-bash">python examples/travel_agent.py --clean
+</code></pre>
+<p><strong>Say:</strong> "Same agent without the bug: zero findings."</p>
+<hr />
+<h2 id="540640-let-the-judges-use-it">5:40–6:40 — Let the judges use it</h2>
+<p>Go to <strong>Agent lab → Use with your own agent</strong> and show the three snippets (Python / curl / JavaScript).</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"You don't rewrite your agent. If it is Python, add <code>@traced</code> to your tools and wrap the run once. If it is in another process or framework, use the remote client. If it is any other language, send three HTTP calls. We watch inputs and outputs — we don't care what is inside the agent's brain."</p>
+</blockquote>
+<p>Show the tiny example:</p>
+<pre><code class="language-python">from agentcrash import AgentCrash
+ac = AgentCrash()
+ac.start(&quot;MyAgent&quot;, &quot;task&quot;)
+
+@ac.traced
+def my_tool(x):
+    return {&quot;value&quot;: x * 2}
+
+my_tool(21)
+ac.finish(&quot;success&quot;)
+print(ac.analysis()[&quot;root_cause&quot;])
+</code></pre>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"The repository is public: <code>github.com/srikishore5727/agentcrash</code>. Clone it, run <code>start.bat</code>, and your agent's trace appears in the dashboard."</p>
+</blockquote>
+<hr />
+<h2 id="640720-architecture-why-we-stand-out">6:40–7:20 — Architecture + why we stand out</h2>
+<p>Show <strong>Contract engine</strong> screen briefly.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"Five deterministic contracts: value lineage, no-progress loops, runaway budget, side-effect discipline, and stale data. If none fire, we say 'inspect manually' — we do not fabricate a cause.</p>
+<p>Other tools trace and evaluate. We debug and recover: breakpoints, live data patching, evidence-backed root cause, safe replay, and a kill switch. Local, open source, framework-agnostic, zero cost."</p>
+</blockquote>
+<p>Cost honesty line:</p>
+<blockquote>
+<p>"Cost is labelled measured when it comes from a real provider's token usage, estimated when it is a demo value. Trust comes from knowing where the number came from."</p>
+</blockquote>
+<hr />
+<h2 id="720800-finish-strong">7:20–8:00 — Finish strong</h2>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>"To summarise: AI agents now send emails, move money and edit code. When they fail, a log line is not enough. AgentCrash is a debugger for that new kind of software — it records every action, finds the real cause with evidence, lets you stop and patch a live agent, and safely replays the fix.</p>
+<p>If an agent performs fifty actions and fails on action fifty, would you rather read five hundred lines of logs, or click the exact action that caused the failure?</p>
+<p>That's AgentCrash. Thank you — happy to take questions."</p>
+</blockquote>
+<p>Stop talking. Invite questions.</p>
+<hr />
+<h2 id="if-something-goes-wrong-recovery-table">If something goes wrong (recovery table)</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser blank</td>
+<td>Check terminal for <code>Uvicorn running on 127.0.0.1:8000</code>; restart <code>python backend/run.py</code></td>
+</tr>
+<tr>
+<td>Run not in sidebar</td>
+<td>Click <strong>Overview → Reset</strong>, then run the agent again</td>
+</tr>
+<tr>
+<td>Breakpoint didn't hit</td>
+<td>Make sure breakpoint step is <code>7</code> for the refund agent; click <strong>Set</strong> again</td>
+</tr>
+<tr>
+<td>Patch JSON error</td>
+<td>Use double quotes and valid JSON; re-paste the original from the pause card</td>
+</tr>
+<tr>
+<td>Agent still running</td>
+<td>Click <strong>Stop agent</strong> — kill switch always works</td>
+</tr>
+<tr>
+<td>Dashboard numbers look odd</td>
+<td>Click <strong>Overview → Reset</strong> — seeding restores the clean demo</td>
+</tr>
+<tr>
+<td>Forgot what to say</td>
+<td>Open the PDF at this scene and read the "Say:" block</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Golden rule:</strong> never panic. Reset, re-run, continue. The product is deterministic.</p>
+<hr />
+<h2 id="15-judge-questions-one-line-answers">15 judge questions — one-line answers</h2>
+<ol>
+<li><strong>Just logging?</strong> Logs show the crash; we show the chain, evidence and replay.</li>
+<li><strong>Why not LangSmith?</strong> They trace and evaluate; we debug, intervene and recover.</li>
+<li><strong>AI diagnosis reliable?</strong> Deterministic contracts + evidence; AI explanation is optional.</li>
+<li><strong>Can you stop a live agent?</strong> Yes — kill switch at last safe checkpoint.</li>
+<li><strong>Patch data live?</strong> Yes — breakpoints + JSON edit + continue.</li>
+<li><strong>Duplicate emails?</strong> No — idempotency gate needs approval.</li>
+<li><strong>Our framework?</strong> Python SDK or 3 HTTP calls from any language.</li>
+<li><strong>Secure?</strong> Local-first today; API key, CORS, redaction available; accounts next.</li>
+<li><strong>Cost?</strong> $0 for our tool; measured or estimated clearly separated.</li>
+<li><strong>Can it replay any agent?</strong> Only replay-safe steps; side effects gated.</li>
+<li><strong>What if no rule fires?</strong> We say so and point at the failing step.</li>
+<li><strong>1,000-line agent?</strong> Wrap tool functions once; don't touch the brain.</li>
+<li><strong>Why open source?</strong> Anyone can inspect, run and contribute; MIT licensed.</li>
+<li><strong>Why local only?</strong> Fast, free, private demo; deployment blueprints are in the repo.</li>
+<li><strong>Next step?</strong> Multi-user production hosting, then framework adapters and CI regression tests.</li>
+</ol>
+<hr />
+<h2 id="never-say-these">Never say these</h2>
+<ul>
+<li>"Our AI is 99% accurate at root cause" — we use deterministic evidence, not guesses</li>
+<li>"We replace LangSmith" — we complement it</li>
+<li>"It's production ready for everyone" — say "local today, hardening for production"</li>
+<li>"It costs nothing for the agent" — our tool costs $0; agent token cost is tracked separately</li>
+</ul>
+<hr />
+<p><strong>End of run of show. Follow the scenes in order and you cannot get lost.</strong></p></section><section class="doc"><h1>Live Demo Video Script</h1><h1 id="agentcrash-live-demo-walkthrough-video-script">AgentCrash — Live Demo Walkthrough (Video Script)</h1>
 <p><strong>This is not a textbook. This is a scene-by-scene script you can follow like a video.</strong>
 Every image below is a real screenshot captured from the running product. Every terminal output is real.</p>
 <p>Read one scene, do the action, say the words. That's it.</p>
@@ -2613,8 +2925,8 @@ price_usage(&quot;gpt-4o-mini&quot;, 800, 200, prices=prices)
 <p>AgentCrash is an open-source, local-first debugger, flight recorder and recovery engine for autonomous AI agents. Run an agent (or bring your own), record every tool call and decision, find the step that actually caused a failure, see how a bad value propagated, and safely replay from a checkpoint — with idempotency gates on side effects.</p>
 <p><strong>Positioning: AI agent debugging &amp; recovery — not another observability dashboard.</strong></p>
 <blockquote>
-<p><strong>New here?</strong> Start with the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a> — scene-by-scene walkthrough with real screenshots. Then the <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a> for plain-language depth, and the <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a> for full detail.</p>
-<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (60 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
+<p><strong>Demo day?</strong> Start with the <a href="docs/SHOWCASE_5_8_MIN.md">5-8 Minute Showcase</a> and its PDF <code>AgentCrash_SHOWCASE.pdf</code> — exact words, clicks and timing. Then the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a>, <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a>, and <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a>.</p>
+<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (61 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
 </blockquote>
 <p><img alt="AgentCrash autopsy" src="screenshots/agentcrash-autopsy.png" /></p>
 <hr />
@@ -2988,7 +3300,12 @@ playwright-cli pdf --filename=AgentCrash_Handbook.pdf
 # then open http://127.0.0.1:8010/live_demo.html and:
 playwright-cli pdf --filename=AgentCrash_LIVE_DEMO.pdf
 </code></pre>
-<p>The intermediate styled HTML files are <code>docs/handbook.html</code> and <code>docs/live_demo.html</code>.</p>
+<p>For the 5-8 minute showcase PDF:</p>
+<pre><code class="language-bash">python scripts/build_showcase_pdf.py
+# open http://127.0.0.1:8010/showcase.html, then:
+playwright-cli pdf --filename=AgentCrash_SHOWCASE.pdf
+</code></pre>
+<p>The intermediate styled HTML files are <code>docs/handbook.html</code>, <code>docs/live_demo.html</code> and <code>docs/showcase.html</code>.</p>
 <hr />
 <h2 id="taglines">Taglines</h2>
 <ul>

@@ -10,9 +10,9 @@ AgentCrash is an open-source, local-first debugger, flight recorder and recovery
 
 **Positioning: AI agent debugging & recovery — not another observability dashboard.**
 
-> **New here?** Start with the [Live Demo Video Script](docs/LIVE_DEMO_SCRIPT.md) — scene-by-scene walkthrough with real screenshots. Then the [Builder's Playbook](docs/BUILDERS_PLAYBOOK.md) for plain-language depth, and the [Complete Beginner to Expert Guide](docs/MASTER_GUIDE.md) for full detail.
+> **Demo day?** Start with the [5-8 Minute Showcase](docs/SHOWCASE_5_8_MIN.md) and its PDF `AgentCrash_SHOWCASE.pdf` — exact words, clicks and timing. Then the [Live Demo Video Script](docs/LIVE_DEMO_SCRIPT.md), [Builder's Playbook](docs/BUILDERS_PLAYBOOK.md), and [Complete Beginner to Expert Guide](docs/MASTER_GUIDE.md).
 >
-> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (61 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
+> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (75 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
 
 ![AgentCrash autopsy](docs/screenshots/agentcrash-autopsy.png)
 
@@ -291,7 +291,15 @@ python scripts/build_demo_pdf.py
 playwright-cli pdf --filename=AgentCrash_LIVE_DEMO.pdf
 ```
 
-The intermediate styled HTML files are `docs/handbook.html` and `docs/live_demo.html`.
+For the 5-8 minute showcase PDF:
+
+```bash
+python scripts/build_showcase_pdf.py
+# open http://127.0.0.1:8010/showcase.html, then:
+playwright-cli pdf --filename=AgentCrash_SHOWCASE.pdf
+```
+
+The intermediate styled HTML files are `docs/handbook.html`, `docs/live_demo.html` and `docs/showcase.html`.
 
 ---
 
