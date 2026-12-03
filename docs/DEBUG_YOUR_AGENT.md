@@ -188,7 +188,7 @@ That list is exactly AgentCrash.
 
 ```python
 read = instrument(discovery, client=ac, pause=True)
-act = instrument(actions, client=ac, side_effect_names={"send_report"})
+act = instrument(actions, client=ac)   # send_report auto-detected as side effect
 ```
 
 All calls land in one `run_id`, so the dashboard shows the full flow from start to finish.

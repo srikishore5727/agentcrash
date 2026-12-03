@@ -27,10 +27,8 @@ def main():
 
     # ONE line per file. Every public function becomes traced + breakpoint-able.
     read = instrument(discovery, client=ac, pause=True)
-    act = instrument(
-        actions, client=ac, pause=True,
-        side_effect_names={"send_report"},
-    )
+    # send_report is detected automatically as a side effect (name contains "send").
+    act = instrument(actions, client=ac, pause=True)
 
     try:
         # The agent's normal flow — unchanged.

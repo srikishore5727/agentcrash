@@ -69,11 +69,10 @@ from my_agent.tools import search, actions
 
 # Wrap ALL public functions in each file.
 t_search = instrument(search, client=ac, pause=True)
-t_actions = instrument(
-    actions, client=ac, pause=True,
-    side_effect_names={"send_email", "write_db"},
-)
+t_actions = instrument(actions, client=ac, pause=True)
 ```
+
+You do **not** list side-effect tools. AgentCrash detects them from names like `send`, `email`, `pay`, `charge`, `write`, `save`, `delete`, `post`, `publish`, `commit`. Replay pauses before those automatically. If your names are unusual, you can override with `side_effect_names={"my_tool"}`.
 
 Now use the wrapped versions in your loop:
 

@@ -32,6 +32,8 @@ run_id = ac.start("MyAgent", "task")    # 2. start a run
 tools = instrument(my_tools_module, client=ac, pause=True)  # 3. wrap ALL tools in that file
 ```
 
+Side effects are detected automatically from tool names (`send`, `pay`, `write`, `delete`, `post`, etc.). You don't configure them.
+
 Call `instrument()` once per file that contains tools. Every public function in that file is now:
 
 - recorded with its input and output
