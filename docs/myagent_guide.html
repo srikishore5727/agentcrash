@@ -1,0 +1,240 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Connect My Agent</title><style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.5; color: #1e293b;
+  margin: 0; padding: 0;
+}
+.cover { text-align: center; padding-top: 105mm; page-break-after: always; }
+.cover .brand { font-size: 13pt; letter-spacing: .35em; color: #0891b2; font-weight: 700; }
+.cover h1 { font-size: 31pt; margin: 14px 0 6px; color: #0f172a; border: 0; }
+.cover .tagline { font-size: 14pt; color: #0e7490; margin-bottom: 28px; }
+.cover .meta { font-size: 10pt; color: #475569; line-height: 1.9; }
+.cover .features { margin: 34px auto 0; max-width: 130mm; text-align: left; font-size: 9.5pt;
+  border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 22px; background: #f8fafc; }
+.cover .features li { margin: 4px 0; }
+.toc { page-break-after: always; }
+.toc h1 { border: 0; }
+.toc ol { font-size: 10.5pt; line-height: 2; }
+.toc li { margin: 4px 0; }
+.doc { page-break-before: always; }
+.doc > h1:first-child { font-size: 21pt; color: #0e7490; border-bottom: 3px solid #22d3ee;
+  padding-bottom: 8px; margin-top: 0; }
+h1 { font-size: 17pt; color: #0e7490; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; }
+h2 { font-size: 13.5pt; color: #075985; margin-top: 20px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #334155; margin-top: 16px; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+strong { color: #0f172a; }
+a { color: #0891b2; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt;
+  background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 1px 3px; }
+pre { background: #0d1424; color: #dbeafe; border-radius: 7px; padding: 10px 12px;
+  font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+  page-break-inside: avoid; border: 1px solid #1e293b; }
+pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px;
+  font-size: 8.4pt; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #e0f2fe; color: #075985; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { border-left: 4px solid #22d3ee; margin: 10px 0; padding: 6px 12px;
+  background: #f0f9ff; color: #0c4a6e; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 10px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
+.footer-note { margin-top: 30px; padding: 12px; border: 1px solid #cbd5e1;
+  background: #f8fafc; border-radius: 6px; font-size: 8.6pt; color: #475569; }
+</style></head><body>
+<div class="cover">
+  <div class="brand">YOUR AGENT + AGENTCRASH</div>
+  <h1>Step by Step</h1>
+  <div class="tagline">Connect your own agent.py — with real screenshots</div>
+  <div class="meta">
+    demo_agents/blog_update/agent.py stays unchanged<br>
+    One wrapper · full trace · breakpoints · evidence · replay
+  </div>
+  <div class="features">
+    <b>Inside</b>
+    <ol>
+      <li>Start AgentCrash and run your agent</li>
+      <li>Read the full timeline, including a hidden feed failure</li>
+      <li>Inspect autopsy evidence and causal graph</li>
+      <li>Set a breakpoint, pause, continue, step over, patch data</li>
+      <li>Replay safely and explain it to judges</li>
+    </ol>
+  </div>
+</div>
+<section class='doc'><h1 id="connect-my-agentpy-to-agentcrash-step-by-step-with-screenshots">Connect MY agent.py to AgentCrash — step by step (with screenshots)</h1>
+<p><strong>This guide is for your own agent:</strong> <code>demo_agents\blog_update\agent.py</code>.
+Your <code>agent.py</code> is <strong>not changed</strong>. One wrapper file connects it.</p>
+<hr />
+<h2 id="step-0-what-your-agent-does">Step 0 — What your agent does</h2>
+<p>It is a Daily Technical Reading Agent:</p>
+<ol>
+<li>Fetches engineering RSS feeds</li>
+<li>Picks one recent technical article</li>
+<li>Builds a reading brief</li>
+<li>Writes <code>daily_tech_read.html</code></li>
+<li>Opens the page in your browser</li>
+</ol>
+<p>It uses only Python standard library — no API key, no framework.</p>
+<hr />
+<h2 id="step-1-start-agentcrash">Step 1 — Start AgentCrash</h2>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
+python backend/run.py
+</code></pre>
+<p>Browser: <code>http://localhost:8000</code></p>
+<p>The sidebar has only three items: <strong>Runs</strong>, <strong>Remote debugger</strong>, <strong>Connect agent</strong>.</p>
+<hr />
+<h2 id="step-2-run-your-agent-through-agentcrash">Step 2 — Run your agent through AgentCrash</h2>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash\demo_agents\blog_update
+python run_with_agentcrash.py
+</code></pre>
+<p>Terminal starts with:</p>
+<pre><code>AgentCrash run: run_XXXX  →  http://localhost:8000
+</code></pre>
+<p>Then your agent runs normally.</p>
+<p><code>run_with_agentcrash.py</code> did three things:</p>
+<pre><code class="language-python">from agentcrash import AgentCrash, instrument
+
+ac = AgentCrash()                          # connect
+ac.start(&quot;BlogUpdateAgent&quot;, &quot;task&quot;)        # start one run
+
+traced = instrument(
+    agent, client=ac, pause=True,
+    skip_names={&quot;main&quot;, &quot;clean_text&quot;, &quot;get_text&quot;, &quot;parse_date&quot;},
+)
+</code></pre>
+<p>It then replaces <code>fetch_feed</code>, <code>choose_article</code>, <code>make_reading_brief</code> and <code>build_html</code> with traced versions inside the module. Your <code>agent.py</code> calls them by name, so it needs no changes.</p>
+<hr />
+<h2 id="step-3-see-your-run">Step 3 — See your run</h2>
+<p><img alt="Runs screen" src="screenshots/myagent-01-runs.png" /></p>
+<p>Click <strong>BlogUpdateAgent</strong> in <strong>YOUR TRACES</strong> or the recent runs table.</p>
+<hr />
+<h2 id="step-4-understand-the-timeline">Step 4 — Understand the Timeline</h2>
+<p><img alt="Timeline" src="screenshots/myagent-02-timeline.png" /></p>
+<p>The timeline shows the full flow:</p>
+<pre><code>1-6   fetch_feed ✓          (Cloudflare, GitHub, Netflix, AWS, Meta, Stripe)
+7     fetch_feed ✗          (Uber returned HTTP 406 — a real failure)
+8     choose_article ✓
+9     make_reading_brief ✓
+10    build_html ✓
+11    write_html ✓
+</code></pre>
+<p><strong>Important:</strong> your agent's <code>try/except</code> handled the failed feed and still finished successfully. AgentCrash recorded the failure anyway. Nothing is hidden.</p>
+<p>Click any step to inspect its <strong>input, output, error, latency, cost and side-effect flag</strong>.</p>
+<hr />
+<h2 id="step-5-autopsy-root-cause-evidence">Step 5 — Autopsy (root cause + evidence)</h2>
+<p><img alt="Autopsy" src="screenshots/myagent-03-autopsy.png" /></p>
+<p>If a step failed, Autopsy shows:</p>
+<ul>
+<li>what failed</li>
+<li>the exact step</li>
+<li>supporting evidence</li>
+<li>confidence</li>
+</ul>
+<p>If nothing is broken, it says <strong>"No failure recorded"</strong> — it does not invent a problem.</p>
+<p>The <strong>Re-analyse trace</strong> button simply re-checks the recorded facts. It is not an AI guess.</p>
+<hr />
+<h2 id="step-6-causal-graph">Step 6 — Causal graph</h2>
+<p><img alt="Causal graph" src="screenshots/myagent-04-graph.png" /></p>
+<p>The graph shows how values travelled:</p>
+<pre><code>feed articles → chosen article → reading brief → HTML file
+</code></pre>
+<p>A red arc means a value changed in a way a contract could not explain.</p>
+<hr />
+<h2 id="step-7-add-a-breakpoint-and-pause-your-agent">Step 7 — Add a breakpoint and pause your agent</h2>
+<ol>
+<li>Sidebar → <strong>Remote debugger</strong></li>
+<li>Tool name: <code>choose_article</code></li>
+<li>Click <strong>Set breakpoints</strong></li>
+<li>Run <code>python run_with_agentcrash.py</code> again</li>
+</ol>
+<p>The agent stops before choosing the article:</p>
+<p><img alt="Paused at breakpoint" src="screenshots/myagent-05-breakpoint.png" /></p>
+<p>The browser shows the exact input JSON (the list of articles the agent collected).</p>
+<hr />
+<h2 id="step-8-continue-step-over-change-data">Step 8 — Continue, step over, change data</h2>
+<p>In the pause card:</p>
+<ul>
+<li><strong>Continue</strong> — agent resumes with the input as-is</li>
+<li><strong>Step over</strong> — advances one tool, then pauses again</li>
+<li>Edit the JSON first, then Continue — the agent uses your edited value</li>
+</ul>
+<p>No change to <code>agent.py</code>.</p>
+<hr />
+<h2 id="step-9-replay-safely">Step 9 — Replay safely</h2>
+<p>Open the run → <strong>Replay from step N</strong>.</p>
+<p>AgentCrash creates a new <code>[replay]</code> run from a safe checkpoint. Before a side effect such as <code>write_html</code>, it pauses for approval. Click <strong>Approve &amp; resume</strong> to finish.</p>
+<p>The original failed run is kept as proof; the replay is a new copy. That is why you see more than one run.</p>
+<hr />
+<h2 id="what-to-say-to-judges">What to say to judges</h2>
+<blockquote>
+<p>"This is my own agent — plain Python, no framework. I did not edit it. A separate wrapper wraps its four tool functions once. Now I can see every feed call, including the one that failed silently inside a try/except, pause before any decision, change data and continue, and replay safely."</p>
+</blockquote>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No run appears</td>
+<td>Wait 3 seconds; dashboard auto-refreshes</td>
+</tr>
+<tr>
+<td>Breakpoint not hit</td>
+<td>Check the tool name is exactly <code>choose_article</code>; click Set again</td>
+</tr>
+<tr>
+<td>Agent seems stuck</td>
+<td>It is paused — open Remote debugger and click Continue</td>
+</tr>
+<tr>
+<td>Too many old runs</td>
+<td>Clear with the command below</td>
+</tr>
+<tr>
+<td>Patch JSON error</td>
+<td>Use valid JSON with double quotes</td>
+</tr>
+</tbody>
+</table>
+<p>Clear traces:</p>
+<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
+python -c &quot;import sys; sys.path.insert(0,'backend'); from app import db; db.init_db(); db.clear_all()&quot;
+</code></pre>
+<hr />
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your agent</td>
+<td><code>demo_agents\blog_update\agent.py</code> (untouched)</td>
+</tr>
+<tr>
+<td>Connector</td>
+<td><code>demo_agents\blog_update\run_with_agentcrash.py</code></td>
+</tr>
+<tr>
+<td>Guide</td>
+<td><code>demo_agents\blog_update\CONNECT_GUIDE.md</code></td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td><code>http://localhost:8000</code></td>
+</tr>
+</tbody>
+</table></section></body></html>
