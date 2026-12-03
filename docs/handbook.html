@@ -77,6 +77,7 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>
     <li>Quick Cheatsheet — one-page command and workflow reference</li>
     <li>Complete Beginner to Expert Guide — 18 sections, from "what is an agent" to the pre-hackathon checklist</li>
+    <li>Connecting Foreign Agents — Rust, Go, Java and any framework via 3 HTTP calls</li>
     <li>Integration Guide — in-process SDK, remote client and language-agnostic HTTP ingest</li>
     <li>Judge Demo Script — 3-minute narration, backup scenarios and Q&A</li>
     <li>Project Reference — architecture, API, repository layout and open-source notes</li>
@@ -2524,7 +2525,230 @@ cd frontend &amp;&amp; npm run build
 <li>[ ] Practise the 3-minute script once</li>
 </ul>
 <hr />
-<p><strong>Final reminder:</strong> You are not presenting a dashboard. You are presenting a debugger that works on a new kind of software — software that acts on its own. That is the story judges will remember.</p></section><section class="doc"><h1>Integration Guide</h1><h1 id="integrating-your-agent-with-agentcrash">Integrating your agent with AgentCrash</h1>
+<p><strong>Final reminder:</strong> You are not presenting a dashboard. You are presenting a debugger that works on a new kind of software — software that acts on its own. That is the story judges will remember.</p></section><section class="doc"><h1>Connecting Foreign Agents (Rust, Go, any language)</h1><h1 id="connecting-any-foreign-agent-rust-go-java-c-any-framework">Connecting ANY Foreign Agent (Rust, Go, Java, C#, any framework)</h1>
+<p><strong>You do not need an SDK. You do not need to understand the agent's brain.</strong>
+AgentCrash only needs to see three things:</p>
+<pre><code>tool name   +   input   +   output
+</code></pre>
+<p>If your agent can make an HTTP request, it can use AgentCrash.</p>
+<hr />
+<h2 id="the-whole-protocol-3-calls">The whole protocol (3 calls)</h2>
+<h3 id="1-start-a-run">1. Start a run</h3>
+<pre><code>POST http://localhost:8000/api/ingest/start
+Content-Type: application/json
+
+{
+  &quot;agent_name&quot;: &quot;RustAgent&quot;,
+  &quot;task&quot;: &quot;Refund order 9281 and email the customer&quot;
+}
+
+→ { &quot;run_id&quot;: &quot;run_4722&quot; }
+</code></pre>
+<h3 id="2-record-one-event-per-tool-call-repeat">2. Record one event per tool call (repeat)</h3>
+<pre><code>POST http://localhost:8000/api/ingest/event
+Content-Type: application/json
+
+{
+  &quot;run_id&quot;: &quot;run_4722&quot;,
+  &quot;step_id&quot;: 2,
+  &quot;tool&quot;: &quot;generate_email&quot;,
+  &quot;input&quot;:  { &quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot; },
+  &quot;output&quot;: { &quot;currency&quot;: &quot;USD&quot;, &quot;body&quot;: &quot;Your refund of $5,000 has been processed.&quot; },
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;duration_ms&quot;: 90,
+  &quot;cost_usd&quot;: 0.001,
+  &quot;cost_source&quot;: &quot;measured&quot;,
+  &quot;side_effect&quot;: false,
+  &quot;checkpoint&quot;: false,
+  &quot;event_type&quot;: &quot;tool_call&quot;
+}
+</code></pre>
+<p>Only <code>run_id</code>, <code>step_id</code> and <code>tool</code> are required. Everything else is optional.</p>
+<h3 id="3-finish-analysis-runs-automatically">3. Finish — analysis runs automatically</h3>
+<pre><code>POST http://localhost:8000/api/ingest/finish
+{
+  &quot;run_id&quot;: &quot;run_4722&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;error&quot;: &quot;INVALID_CURRENCY: expected INR, got USD&quot;
+}
+</code></pre>
+<p>Open <code>http://localhost:8000</code> → the run is there with timeline, evidence and root cause.</p>
+<p><strong>Bulk option:</strong> send the whole trace at once with <code>POST /api/ingest/run</code>:</p>
+<pre><code>{
+  &quot;run&quot;: {&quot;agent_name&quot;: &quot;MyAgent&quot;, &quot;status&quot;: &quot;failed&quot;},
+  &quot;events&quot;: [ {&quot;step_id&quot;:1, &quot;tool&quot;:&quot;...&quot;, &quot;input&quot;:{}, &quot;output&quot;:{}}, ... ]
+}
+</code></pre>
+<hr />
+<h2 id="mapping-any-agent-to-events">Mapping any agent to events</h2>
+<table>
+<thead>
+<tr>
+<th>What the agent does</th>
+<th>What you send</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calls a tool</td>
+<td><code>event_type: "tool_call"</code> with input/output</td>
+</tr>
+<tr>
+<td>Calls an LLM</td>
+<td><code>tool: "llm_call"</code>, plus <code>cost_usd</code> from token usage</td>
+</tr>
+<tr>
+<td>Decides next step</td>
+<td><code>event_type: "reasoning"</code> with the decision in output</td>
+</tr>
+<tr>
+<td>Reads stale cache</td>
+<td>include <code>age_days</code> in the output — C5 detects it</td>
+</tr>
+<tr>
+<td>Sends email / charges card</td>
+<td><code>side_effect: true</code></td>
+</tr>
+<tr>
+<td>Safe point</td>
+<td><code>checkpoint: true</code></td>
+</tr>
+<tr>
+<td>Intentional conversion</td>
+<td><code>event_type: "transform"</code> (stops false alarms)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="real-rust-example-in-the-repo">Real Rust example (in the repo)</h2>
+<pre><code>C:\Users\sriki\agentcrash\examples\rust_agent\
+  Cargo.toml
+  src/main.rs
+</code></pre>
+<p>It uses only <code>ureq</code> and <code>serde_json</code>, makes the 3 calls above, and injects the same INR→USD bug. Run it:</p>
+<pre><code class="language-bash">cd examples/rust_agent
+cargo run
+</code></pre>
+<p>Then open the dashboard. The Rust agent's failure is diagnosed exactly like the Python ones.</p>
+<p><em>(No Rust compiler on the demo machine? No problem — show the code and the curl example, and run the curl version live. The protocol is identical.)</em></p>
+<h3 id="rust-code-excerpt">Rust code excerpt</h3>
+<pre><code class="language-rust">let started = post(&quot;/ingest/start&quot;, json!({
+    &quot;agent_name&quot;: &quot;RustAgent&quot;,
+    &quot;task&quot;: &quot;Refund order 9281 and email the customer&quot;
+}));
+let run_id = started[&quot;run_id&quot;].as_str().unwrap().to_string();
+
+post(&quot;/ingest/event&quot;, json!({
+    &quot;run_id&quot;: run_id,
+    &quot;step_id&quot;: 2,
+    &quot;tool&quot;: &quot;generate_email&quot;,
+    &quot;input&quot;:  {&quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;},
+    &quot;output&quot;: {&quot;currency&quot;: &quot;USD&quot;, &quot;body&quot;: &quot;Your refund of $5,000 has been processed.&quot;},
+    &quot;status&quot;: &quot;success&quot;,
+    &quot;duration_ms&quot;: 90
+}));
+
+post(&quot;/ingest/finish&quot;, json!({&quot;run_id&quot;: run_id, &quot;status&quot;: &quot;failed&quot;}));
+</code></pre>
+<hr />
+<h2 id="any-other-language-same-3-calls">Any other language (same 3 calls)</h2>
+<h3 id="javascript">JavaScript</h3>
+<pre><code class="language-js">await fetch(&quot;http://localhost:8000/api/ingest/event&quot;, {
+  method: &quot;POST&quot;,
+  headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+  body: JSON.stringify({
+    run_id, step_id: 1, tool: &quot;search&quot;,
+    input: { q: &quot;refund&quot; }, output: { results: 8 }
+  })
+});
+</code></pre>
+<h3 id="curl-shell">curl / shell</h3>
+<pre><code class="language-bash">curl -s -X POST localhost:8000/api/ingest/event \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;run_id&quot;:&quot;run_4722&quot;,&quot;step_id&quot;:1,&quot;tool&quot;:&quot;search&quot;,&quot;input&quot;:{},&quot;output&quot;:{}}'
+</code></pre>
+<h3 id="python-without-our-sdk">Python without our SDK</h3>
+<pre><code class="language-python">import urllib.request, json
+
+def post(path, body):
+    req = urllib.request.Request(
+        &quot;http://localhost:8000/api&quot; + path,
+        data=json.dumps(body).encode(),
+        headers={&quot;Content-Type&quot;: &quot;application/json&quot;},
+        method=&quot;POST&quot;,
+    )
+    return json.loads(urllib.request.urlopen(req).read())
+</code></pre>
+<hr />
+<h2 id="live-demo-with-a-judges-foreign-agent-90-seconds">Live demo with a judge's foreign agent (90 seconds)</h2>
+<ol>
+<li>Ask: <em>"Which language and framework is your agent built in?"</em></li>
+<li>Say: <em>"It doesn't matter. AgentCrash speaks HTTP."</em></li>
+<li>Show the 3-call protocol on screen.</li>
+<li>Run the curl/Rust/JS example against their agent's tool boundary.</li>
+<li>Open the dashboard → their run appears.</li>
+<li>Click <strong>Autopsy</strong> → show root cause + evidence.</li>
+<li>Say:</li>
+</ol>
+<blockquote>
+<p>"We never looked inside your agent. We only watched what it called, what it received, and what it sent back — exactly like a black-box flight recorder."</p>
+</blockquote>
+<h3 id="if-the-judges-agent-cannot-be-modified">If the judge's agent cannot be modified</h3>
+<p>Be honest:</p>
+<blockquote>
+<p>"If you can't touch the code, export its existing logs into our event schema and use <code>POST /api/ingest/run</code>. That imports a whole trace in one call. For live breakpoints and data patching, the agent needs to call our three endpoints — that is a small wrapper around the tool layer, not a rewrite."</p>
+</blockquote>
+<hr />
+<h2 id="proof-this-works-right-now">Proof this works right now</h2>
+<p>A foreign-style trace sent over plain HTTP produced:</p>
+<pre><code>Run: run_4722
+root_step = 2
+summary = In-step context transformation: currency INR → USD
+confidence = 0.94
+finding = lineage_violation
+</code></pre>
+<p>Same diagnosis as the Python agents. Different language, identical result.</p>
+<hr />
+<h2 id="judge-qa">Judge Q&amp;A</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does this work with Rust/Go/Java?</td>
+<td>Yes — any language that can POST JSON.</td>
+</tr>
+<tr>
+<td>Do we need to rewrite our agent?</td>
+<td>No — wrap the tool calls or import logs.</td>
+</tr>
+<tr>
+<td>Do you support LangGraph/CrewAI?</td>
+<td>Yes via the Python client, or the same HTTP protocol.</td>
+</tr>
+<tr>
+<td>How do you know our framework's internals?</td>
+<td>We don't; we only observe inputs and outputs.</td>
+</tr>
+<tr>
+<td>Can we use our own LLM and cost?</td>
+<td>Yes — send <code>cost_usd</code> and <code>cost_source: "measured"</code>.</td>
+</tr>
+<tr>
+<td>Is there an SDK for Rust?</td>
+<td>Not needed; the HTTP protocol is the SDK. One is easy to add later.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>One line to remember:</strong></p>
+<blockquote>
+<p>"If your agent can make an HTTP request, it can be debugged by AgentCrash."</p>
+</blockquote></section><section class="doc"><h1>Integration Guide</h1><h1 id="integrating-your-agent-with-agentcrash">Integrating your agent with AgentCrash</h1>
 <p>There are three paths, from least to most code. All are local and free.</p>
 <hr />
 <h2 id="path-1-in-process-python-sdk-best-for-python-agents">Path 1 — In-process Python SDK (best for Python agents)</h2>
@@ -2926,7 +3150,7 @@ price_usage(&quot;gpt-4o-mini&quot;, 800, 200, prices=prices)
 <p><strong>Positioning: AI agent debugging &amp; recovery — not another observability dashboard.</strong></p>
 <blockquote>
 <p><strong>Demo day?</strong> Start with the <a href="docs/SHOWCASE_5_8_MIN.md">5-8 Minute Showcase</a> and its PDF <code>AgentCrash_SHOWCASE.pdf</code> — exact words, clicks and timing. Then the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a>, <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a>, and <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a>.</p>
-<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (61 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
+<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (75 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
 </blockquote>
 <p><img alt="AgentCrash autopsy" src="screenshots/agentcrash-autopsy.png" /></p>
 <hr />
@@ -3034,6 +3258,11 @@ python backend/run.py
 <td>Plain HTTP ingest</td>
 <td>Any language / framework</td>
 <td><a href="docs/INTEGRATIONS.md#path-3--any-language-no-sdk"><code>docs/INTEGRATIONS.md</code></a></td>
+</tr>
+<tr>
+<td>Real Rust agent example</td>
+<td>Rust / non-Python agents</td>
+<td><a href="docs/FOREIGN_AGENTS.md"><code>docs/FOREIGN_AGENTS.md</code></a></td>
 </tr>
 </tbody>
 </table>
