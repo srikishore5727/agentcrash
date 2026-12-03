@@ -1,0 +1,2 @@
+Refunds are approved only when the order is less than 30 days old and the amount is below 3000 INR.
+Currency must remain INR throughout the workflow.

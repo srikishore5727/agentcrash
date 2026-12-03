@@ -16,9 +16,10 @@ from app import analyzer, db  # noqa: E402
 from app.pricing import DEFAULT_PRICES, price_usage  # noqa: E402
 
 from .client import AgentCrash, AgentCrashError  # noqa: E402
+from .instrument import instrument  # noqa: E402
 
 __version__ = "3.0.0"
 __all__ = [
     "RunRecorder", "traced", "current_recorder", "AgentCrash", "AgentCrashError",
-    "analyzer", "db", "price_usage", "DEFAULT_PRICES",
+    "instrument", "analyzer", "db", "price_usage", "DEFAULT_PRICES",
 ]

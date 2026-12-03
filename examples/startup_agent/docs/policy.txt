@@ -1,0 +1,1 @@
+Policy: refunds require manager approval when amount is above 3000 INR.

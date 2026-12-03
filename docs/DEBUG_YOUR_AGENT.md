@@ -182,6 +182,19 @@ That list is exactly AgentCrash.
 
 ---
 
+## Multi-file startup agent (the generic case)
+
+`examples/startup_agent/` shows tools spread across several files. One `instrument()` call per file wraps every public tool — no decorators in each file:
+
+```python
+read = instrument(discovery, client=ac, pause=True)
+act = instrument(actions, client=ac, side_effect_names={"send_report"})
+```
+
+All calls land in one `run_id`, so the dashboard shows the full flow from start to finish.
+
+---
+
 ## Real LLM agent example (no framework)
 
 `examples/simple_llm_agent/` is the plain OpenAI tool-calling agent from the tutorial, with AgentCrash added. It runs with a local mock LLM if you have no API key, so you can test everything for free:

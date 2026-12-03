@@ -86,6 +86,7 @@ Three integration paths, all local and free:
 | Plain HTTP ingest | Any language / framework | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md#path-3--any-language-no-sdk) |
 | Real Rust agent example | Rust / non-Python agents | [`docs/FOREIGN_AGENTS.md`](docs/FOREIGN_AGENTS.md) |
 | Agents written in VS Code | Credibility demo with your own code | [`docs/VSCODE_DEMO.md`](docs/VSCODE_DEMO.md) |
+| Multi-file startup agent | Generic `instrument()` — wrap a whole file in one line | [`examples/startup_agent/`](examples/startup_agent/) |
 
 Tiny example:
 
