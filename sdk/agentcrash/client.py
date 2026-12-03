@@ -102,6 +102,10 @@ class AgentCrash:
             "tool": tool,
             "input": inputs or {},
         }, timeout=600)
+        # No breakpoint hit: return the ORIGINAL Python objects unchanged.
+        # JSON round-tripping would turn datetime/Decimal values into strings.
+        if not result.get("paused"):
+            return inputs
         # A developer patch may only include the fields they want to change;
         # merge it over the original inputs so no argument is lost.
         patched = result.get("input") or {}
