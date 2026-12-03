@@ -89,7 +89,13 @@ export default function App() {
     catch { /* server may still be starting */ }
   }, [])
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => {
+    refresh()
+    // External agents (VS Code, Rust, JS, any framework) write events
+    // straight to SQLite; poll so their runs appear live in the dashboard.
+    const id = setInterval(refresh, 3000)
+    return () => clearInterval(id)
+  }, [refresh])
 
   const notify = useCallback((message) => {
     setToast(message)

@@ -18,6 +18,7 @@ SECTIONS = [
     ("Builder's Playbook", "BUILDERS_PLAYBOOK.md"),
     ("Quick Cheatsheet", "CHEATSHEET.md"),
     ("Complete Beginner to Expert Guide", "MASTER_GUIDE.md"),
+    ("Demo with Agents Written in VS Code", "VSCODE_DEMO.md"),
     ("Connecting Foreign Agents (Rust, Go, any language)", "FOREIGN_AGENTS.md"),
     ("Integration Guide", "INTEGRATIONS.md"),
     ("Judge Demo Script", "DEMO_SCRIPT.md"),
@@ -107,6 +108,7 @@ TOC = """
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>
     <li>Quick Cheatsheet — one-page command and workflow reference</li>
     <li>Complete Beginner to Expert Guide — 18 sections, from "what is an agent" to the pre-hackathon checklist</li>
+    <li>Demo with Agents Written in VS Code — credibility demo with your own code</li>
     <li>Connecting Foreign Agents — Rust, Go, Java and any framework via 3 HTTP calls</li>
     <li>Integration Guide — in-process SDK, remote client and language-agnostic HTTP ingest</li>
     <li>Judge Demo Script — 3-minute narration, backup scenarios and Q&A</li>

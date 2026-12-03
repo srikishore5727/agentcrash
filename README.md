@@ -12,7 +12,7 @@ AgentCrash is an open-source, local-first debugger, flight recorder and recovery
 
 > **Demo day?** Start with the [5-8 Minute Showcase](docs/SHOWCASE_5_8_MIN.md) and its PDF `AgentCrash_SHOWCASE.pdf` — exact words, clicks and timing. Then the [Live Demo Video Script](docs/LIVE_DEMO_SCRIPT.md), [Builder's Playbook](docs/BUILDERS_PLAYBOOK.md), and [Complete Beginner to Expert Guide](docs/MASTER_GUIDE.md).
 >
-> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (80 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
+> **Want it as one PDF?** `AgentCrash_Handbook.pdf` (83 pages) contains everything. For demo day only, use `AgentCrash_LIVE_DEMO.pdf` (17 pages) — a scene-by-scene walkthrough with real screenshots. See [Handbook PDF](#handbook-pdf) to regenerate both.
 
 ![AgentCrash autopsy](docs/screenshots/agentcrash-autopsy.png)
 
@@ -85,6 +85,7 @@ Three integration paths, all local and free:
 | Remote client (`AgentCrash`) | LangGraph, CrewAI, any Python process | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md#path-2--remote-python-client-any-framework-any-process) |
 | Plain HTTP ingest | Any language / framework | [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md#path-3--any-language-no-sdk) |
 | Real Rust agent example | Rust / non-Python agents | [`docs/FOREIGN_AGENTS.md`](docs/FOREIGN_AGENTS.md) |
+| Agents written in VS Code | Credibility demo with your own code | [`docs/VSCODE_DEMO.md`](docs/VSCODE_DEMO.md) |
 
 Tiny example:
 

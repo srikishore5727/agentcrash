@@ -77,6 +77,7 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>
     <li>Quick Cheatsheet — one-page command and workflow reference</li>
     <li>Complete Beginner to Expert Guide — 18 sections, from "what is an agent" to the pre-hackathon checklist</li>
+    <li>Demo with Agents Written in VS Code — credibility demo with your own code</li>
     <li>Connecting Foreign Agents — Rust, Go, Java and any framework via 3 HTTP calls</li>
     <li>Integration Guide — in-process SDK, remote client and language-agnostic HTTP ingest</li>
     <li>Judge Demo Script — 3-minute narration, backup scenarios and Q&A</li>
@@ -2525,7 +2526,154 @@ cd frontend &amp;&amp; npm run build
 <li>[ ] Practise the 3-minute script once</li>
 </ul>
 <hr />
-<p><strong>Final reminder:</strong> You are not presenting a dashboard. You are presenting a debugger that works on a new kind of software — software that acts on its own. That is the story judges will remember.</p></section><section class="doc"><h1>Connecting Foreign Agents (Rust, Go, any language)</h1><h1 id="connecting-any-foreign-agent-rust-go-java-c-any-framework">Connecting ANY Foreign Agent (Rust, Go, Java, C#, any framework)</h1>
+<p><strong>Final reminder:</strong> You are not presenting a dashboard. You are presenting a debugger that works on a new kind of software — software that acts on its own. That is the story judges will remember.</p></section><section class="doc"><h1>Demo with Agents Written in VS Code</h1><h1 id="demo-with-agents-written-in-vs-code-recommended-for-credibility">Demo with agents written in VS Code (recommended for credibility)</h1>
+<p>You have <strong>two demo modes</strong>. Use both.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Why it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent Lab (built-in)</strong></td>
+<td>Zero setup, deterministic failure, and the <strong>only</strong> place breakpoints / live data patching work</td>
+</tr>
+<tr>
+<td><strong>Agents in VS Code (external)</strong></td>
+<td>Proves real builders can integrate their own agents — this is the strongest credibility demo</td>
+</tr>
+</tbody>
+</table>
+<p>The dashboard auto-refreshes every 3 seconds, so external agents appear live.</p>
+<hr />
+<h2 id="setup-once">Setup (once)</h2>
+<ol>
+<li>Open VS Code on <code>C:\Users\sriki\agentcrash</code></li>
+<li>Terminal 1:
+   <code>bash
+   python backend/run.py</code></li>
+<li>Browser: <code>http://localhost:8000</code></li>
+<li>Terminal 2: run the agents below.</li>
+</ol>
+<hr />
+<h2 id="the-three-external-agents">The three external agents</h2>
+<h3 id="agent-1-broken-refund-agent">Agent 1 — broken refund agent</h3>
+<pre><code class="language-bash">python examples/refund_agent.py --bug
+</code></pre>
+<p>Real output:</p>
+<pre><code>Run: run_XXXX   fault=ON
+Agent failed: INVALID_CURRENCY
+Diagnosis: In-step context transformation: currency INR → USD
+Confidence: 94%
+</code></pre>
+<p>Refresh dashboard (auto). Click the run → <strong>Autopsy</strong> → evidence chain → <strong>Causal graph</strong>.</p>
+<h3 id="agent-2-clean-refund-agent">Agent 2 — clean refund agent</h3>
+<pre><code class="language-bash">python examples/refund_agent.py --clean
+</code></pre>
+<p>Output: <code>Diagnosis: none</code>. Open its run → zero findings. <strong>No false alarms.</strong></p>
+<h3 id="agent-3-travel-agent-with-a-loop-bug">Agent 3 — travel agent with a loop bug</h3>
+<pre><code class="language-bash">python examples/travel_agent.py --loop
+</code></pre>
+<p>Output:</p>
+<pre><code>[CRITICAL] Loop detected: search_flights repeated 6 times
+</code></pre>
+<p>Open the run → timeline shows repeated identical calls. Run <code>--clean</code> → zero findings.</p>
+<hr />
+<h2 id="what-works-with-external-agents">What works with external agents</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>External agent</th>
+<th>Built-in Agent Lab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trace every tool call</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Timeline + step inspector</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Root cause + evidence</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Causal graph</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Cost (measured/estimated)</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Replay from checkpoint</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Idempotency approval</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Breakpoints / step-over</strong></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Live data patching</strong></td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Kill switch</td>
+<td>❌ (use loop detection)</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>Why? Breakpoints need the agent to pause <strong>inside the server process</strong>. External agents talk over HTTP and keep running.</p>
+<p><strong>Demo strategy:</strong> run external agents first for credibility, then open Agent Lab for the breakpoint "wow" moment and say:</p>
+<blockquote>
+<p>"For external agents we get full tracing, diagnosis and safe replay. Live breakpoints need the agent to run inside our runtime — that is what Agent Lab demonstrates."</p>
+</blockquote>
+<hr />
+<h2 id="write-your-own-agent-in-10-lines">Write your own agent in 10 lines</h2>
+<p>Create <code>my_agent.py</code> in VS Code:</p>
+<pre><code class="language-python">from agentcrash import AgentCrash
+
+ac = AgentCrash()                    # talks to localhost:8000
+ac.start(&quot;MyAgent&quot;, &quot;my task&quot;)
+
+@ac.traced                           # wrap a tool
+def search(q):
+    return {&quot;results&quot;: 8}
+
+search(&quot;refund&quot;)                     # agent action
+ac.finish(&quot;success&quot;)                 # analyse
+</code></pre>
+<p>Run it. Refresh dashboard. Your run is there.</p>
+<hr />
+<h2 id="judge-script-60-seconds">Judge script (60 seconds)</h2>
+<blockquote>
+<p>"This agent was written in VS Code, not by us. It only added a decorator and a <code>start</code>/<code>finish</code>. It sends normal tool calls to our local server. Refresh — here is its run with every step recorded. It failed at the last step, but our evidence points to step six. We can replay from a safe checkpoint and approve the side effect. No rewrite, no API key, no cloud."</p>
+</blockquote>
+<hr />
+<h2 id="honest-line-if-asked-about-breakpoints-on-their-agent">Honest line if asked about breakpoints on their agent</h2>
+<blockquote>
+<p>"Live breakpoints and data patching currently require running inside our Agent Lab runtime. For your external agent we provide tracing, root-cause evidence and safe replay today; adding a remote pause hook is the next step."</p>
+</blockquote></section><section class="doc"><h1>Connecting Foreign Agents (Rust, Go, any language)</h1><h1 id="connecting-any-foreign-agent-rust-go-java-c-any-framework">Connecting ANY Foreign Agent (Rust, Go, Java, C#, any framework)</h1>
 <p><strong>You do not need an SDK. You do not need to understand the agent's brain.</strong>
 AgentCrash only needs to see three things:</p>
 <pre><code>tool name   +   input   +   output
@@ -3150,7 +3298,7 @@ price_usage(&quot;gpt-4o-mini&quot;, 800, 200, prices=prices)
 <p><strong>Positioning: AI agent debugging &amp; recovery — not another observability dashboard.</strong></p>
 <blockquote>
 <p><strong>Demo day?</strong> Start with the <a href="docs/SHOWCASE_5_8_MIN.md">5-8 Minute Showcase</a> and its PDF <code>AgentCrash_SHOWCASE.pdf</code> — exact words, clicks and timing. Then the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a>, <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a>, and <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a>.</p>
-<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (75 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
+<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (80 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
 </blockquote>
 <p><img alt="AgentCrash autopsy" src="screenshots/agentcrash-autopsy.png" /></p>
 <hr />
@@ -3263,6 +3411,11 @@ python backend/run.py
 <td>Real Rust agent example</td>
 <td>Rust / non-Python agents</td>
 <td><a href="docs/FOREIGN_AGENTS.md"><code>docs/FOREIGN_AGENTS.md</code></a></td>
+</tr>
+<tr>
+<td>Agents written in VS Code</td>
+<td>Credibility demo with your own code</td>
+<td><a href="docs/VSCODE_DEMO.md"><code>docs/VSCODE_DEMO.md</code></a></td>
 </tr>
 </tbody>
 </table>
