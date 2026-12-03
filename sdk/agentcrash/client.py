@@ -51,7 +51,7 @@ class AgentCrash:
         self._finished = False
 
     # ------------------------------------------------------------------ http
-    def _post(self, path, payload):
+    def _post(self, path, payload, timeout=None):
         request = urllib.request.Request(
             self.url + "/api" + path,
             data=json.dumps(payload, default=str).encode("utf-8"),
@@ -59,7 +59,7 @@ class AgentCrash:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
                 body = response.read()
                 return json.loads(body) if body else {}
         except urllib.error.HTTPError as exc:
@@ -91,6 +91,18 @@ class AgentCrash:
         self._step = 0
         self._finished = False
         return self.run_id
+
+    def breakpoint(self, step, tool, inputs):
+        """Pause before a tool if a breakpoint is set; return the input to use."""
+        if not self.run_id:
+            self.start()
+        result = self._post("/debug/pause", {
+            "run_id": self.run_id,
+            "step": step,
+            "tool": tool,
+            "input": inputs or {},
+        }, timeout=600)
+        return result.get("input", inputs)
 
     def event(self, tool, input=None, output=None, status="success", error=None,
               duration_ms=0, cost_usd=0.0, cost_source="estimated",
@@ -130,7 +142,7 @@ class AgentCrash:
         return self._get(f"/runs/{self.run_id}/analysis")
 
     def traced(self, func=None, *, side_effect=False, checkpoint=False, tool=None,
-               cost_source="estimated"):
+               cost_source="estimated", pause=False):
         """Trace a function remotely — same API as the local @traced decorator."""
         def decorate(fn):
             try:
@@ -143,6 +155,10 @@ class AgentCrash:
                 if not self.run_id:
                     self.start()
                 inputs = _bind_inputs(sig, args, kwargs)
+                if pause:
+                    inputs = self.breakpoint(
+                        self._step + 1, tool or fn.__name__, inputs
+                    )
                 started = time.perf_counter()
                 status, error, result = "success", None, None
                 try:

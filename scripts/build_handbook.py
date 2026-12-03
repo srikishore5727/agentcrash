@@ -13,7 +13,8 @@ DOCS = ROOT / "docs"
 OUT = DOCS / "handbook.html"
 
 SECTIONS = [
-    ("5-8 Minute Showcase Run of Show (start here)", "SHOWCASE_5_8_MIN.md"),
+    ("Debug YOUR agent (the only guide you need)", "DEBUG_YOUR_AGENT.md"),
+    ("5-8 Minute Showcase Run of Show", "SHOWCASE_5_8_MIN.md"),
     ("Live Demo Video Script", "LIVE_DEMO_SCRIPT.md"),
     ("Builder's Playbook", "BUILDERS_PLAYBOOK.md"),
     ("Quick Cheatsheet", "CHEATSHEET.md"),
@@ -103,6 +104,7 @@ TOC = """
 <div class="toc">
   <h1>Table of contents</h1>
   <ol>
+    <li>Debug YOUR agent — the only guide you need: connect your agent, breakpoints, replay</li>
     <li>5-8 Minute Showcase — the exact timed run of show with words, clicks and recovery table</li>
     <li>Live Demo Video Script — scene-by-scene walkthrough with real screenshots and outputs</li>
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>

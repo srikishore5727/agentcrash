@@ -9,6 +9,10 @@ from .config import DB_PATH, REDACT_SECRETS
 
 _LOCK = threading.RLock()
 
+# Shared breakpoint configuration. Both the built-in lab and remote agents
+# consult this, so the developer sets breakpoints in one place.
+BREAKPOINTS = {"steps": set(), "tools": set()}
+
 SECRET_KEYS = {
     "api_key", "apikey", "authorization", "password", "passwd",
     "secret", "token", "access_token", "refresh_token", "private_key",

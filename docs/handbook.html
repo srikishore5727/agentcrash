@@ -72,6 +72,7 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
 <div class="toc">
   <h1>Table of contents</h1>
   <ol>
+    <li>Debug YOUR agent — the only guide you need: connect your agent, breakpoints, replay</li>
     <li>5-8 Minute Showcase — the exact timed run of show with words, clicks and recovery table</li>
     <li>Live Demo Video Script — scene-by-scene walkthrough with real screenshots and outputs</li>
     <li>Builder's Playbook — plain-language complete guide to building agents, integrating and demoing</li>
@@ -89,7 +90,181 @@ hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
     Use the demo script while presenting.
   </div>
 </div>
-<section class="doc"><h1>5-8 Minute Showcase Run of Show (start here)</h1><h1 id="agentcrash-5-to-8-minute-showcase-run-of-show">AgentCrash — 5 to 8 Minute Showcase (Run of Show)</h1>
+<section class="doc"><h1>Debug YOUR agent (the only guide you need)</h1><h1 id="debug-your-agent-with-agentcrash-the-only-guide-you-need">Debug YOUR agent with AgentCrash (the only guide you need)</h1>
+<p>Forget everything else in this project. This is the product:</p>
+<blockquote>
+<p><strong>You already wrote an agent. Add a few lines. Run it. Open a dashboard. Debug it like GDB.</strong></p>
+</blockquote>
+<hr />
+<h2 id="step-1-install-once">Step 1 — Install (once)</h2>
+<pre><code class="language-bash">pip install -e ./sdk
+</code></pre>
+<p>Already in this repo? Skip — the SDK is local.</p>
+<hr />
+<h2 id="step-2-add-three-things-to-your-existing-agent">Step 2 — Add three things to your existing agent</h2>
+<p>You do <strong>not</strong> rewrite your agent. You wrap the tool functions.</p>
+<h3 id="before">Before</h3>
+<pre><code class="language-python">def search_order(order_id):
+    return {&quot;order_id&quot;: order_id, &quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;}
+
+def send_email(body, currency):
+    print(&quot;sending&quot;, body)
+
+result = search_order(&quot;9281&quot;)
+send_email(&quot;Refund ₹5,000&quot;, &quot;INR&quot;)
+</code></pre>
+<h3 id="after">After</h3>
+<pre><code class="language-python">from agentcrash import AgentCrash
+
+ac = AgentCrash()                       # 1. connect to localhost:8000
+ac.start(&quot;MyAgent&quot;, &quot;process refund&quot;)   # 2. start recording
+
+@ac.traced(pause=True)                  # 3. wrap tool (pause=True = breakpoint able)
+def search_order(order_id):
+    return {&quot;order_id&quot;: order_id, &quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;}
+
+@ac.traced(pause=True, side_effect=True)
+def send_email(body, currency):
+    print(&quot;sending&quot;, body)
+
+result = search_order(&quot;9281&quot;)
+send_email(&quot;Refund ₹5,000&quot;, &quot;INR&quot;)
+ac.finish(&quot;success&quot;)
+</code></pre>
+<p>That is the <strong>entire integration</strong>. Three additions: <code>import</code>, <code>start/finish</code>, <code>@traced</code>.</p>
+<hr />
+<h2 id="step-3-run-your-agent">Step 3 — Run your agent</h2>
+<pre><code class="language-bash">python my_agent.py
+</code></pre>
+<p>Terminal shows the run ID.</p>
+<hr />
+<h2 id="step-4-open-the-dashboard">Step 4 — Open the dashboard</h2>
+<p><strong>http://localhost:8000</strong></p>
+<p>The page refreshes every 3 seconds, so your run appears live.</p>
+<p>Click your run. You now have four tabs:</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it gives you</th>
+<th>GDB equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Timeline</strong></td>
+<td>Every tool call in order, with input/output</td>
+<td>backtrace + step history</td>
+</tr>
+<tr>
+<td><strong>Causal graph</strong></td>
+<td>How a bad value moved from step to step</td>
+<td>watching a variable propagate</td>
+</tr>
+<tr>
+<td><strong>Autopsy</strong></td>
+<td>Root cause + evidence + confidence</td>
+<td><code>where</code> + <code>print</code> with proof</td>
+</tr>
+<tr>
+<td><strong>Replay &amp; recovery</strong></td>
+<td>Re-run from a safe checkpoint</td>
+<td><code>run</code> after a fix</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="step-5-the-gdb-style-features-this-is-the-product">Step 5 — The GDB-style features (this is the product)</h2>
+<h3 id="breakpoints">Breakpoints</h3>
+<ol>
+<li>Sidebar → <strong>Remote debugger</strong></li>
+<li>Type a step number (e.g. <code>2</code>) or a tool name (<code>send_email</code>)</li>
+<li>Click <strong>Set breakpoints</strong></li>
+<li>Run your agent again</li>
+</ol>
+<p>It <strong>stops before that tool</strong>. The browser shows the paused session.</p>
+<h3 id="inspect-and-patch-data">Inspect and patch data</h3>
+<p>In the pause card you see the exact input JSON. Edit it — for example change <code>"currency": "USD"</code> to <code>"INR"</code> — then click <strong>Continue</strong>.</p>
+<p>Your agent continues with the corrected data. No code change. That is <code>break</code> + <code>set var</code> + <code>continue</code>.</p>
+<h3 id="step-over">Step over</h3>
+<p>Click <strong>Step over</strong> → the agent advances one tool and pauses again.</p>
+<h3 id="root-cause">Root cause</h3>
+<p><strong>Autopsy</strong> tab → the earliest step that caused the failure, with evidence. Not just the final error.</p>
+<h3 id="replay-safely">Replay safely</h3>
+<p><strong>Replay from step N</strong> → the safe prefix is replayed offline. Before any email/payment, replay pauses for approval. Click <strong>Approve &amp; resume</strong>. No duplicate side effects.</p>
+<h3 id="kill-switch-loops">Kill switch / loops</h3>
+<p>If your agent loops, C2 flags it. If it runs inside our Agent Lab, <strong>Stop agent</strong> kills it at the last safe checkpoint.</p>
+<hr />
+<h2 id="for-agents-not-written-in-python">For agents NOT written in Python</h2>
+<p>Same idea, three HTTP calls:</p>
+<pre><code>POST /api/ingest/start   → run_id
+POST /api/ingest/event   → step_id, tool, input, output
+POST /api/ingest/finish  → analysis runs
+</code></pre>
+<p>For breakpoints, call one more endpoint before a tool:</p>
+<pre><code>POST /api/debug/pause
+{&quot;run_id&quot;: &quot;...&quot;, &quot;step&quot;: 2, &quot;tool&quot;: &quot;send_email&quot;, &quot;input&quot;: {...}}
+→ returns the input to use (possibly patched by the developer)
+</code></pre>
+<p>Rust, Go, Java, JavaScript — all work. See <code>docs/FOREIGN_AGENTS.md</code>.</p>
+<hr />
+<h2 id="what-you-do-not-need">What you do NOT need</h2>
+<p>You do <strong>not</strong> need:
+- the built-in Agent Lab (that is just a sample)
+- the cost card (informational only)
+- to understand our internals
+- an API key, cloud account or internet</p>
+<p>The built-in lab exists only for a zero-setup demo and to show breakpoints without writing code. Your real agent is the product.</p>
+<hr />
+<h2 id="what-developers-actually-need-in-this-market">What developers actually need in this market</h2>
+<p>Agent builders have 1,000-line agents that fail in production. They need:</p>
+<ol>
+<li><strong>Reproduce</strong> a stochastic failure — we record exact inputs/outputs</li>
+<li><strong>Locate</strong> the real cause — deterministic contracts, not LLM guessing</li>
+<li><strong>Trust</strong> the answer — evidence chain, not a confidence number alone</li>
+<li><strong>Inspect live</strong> — breakpoints and variable watching</li>
+<li><strong>Change data live</strong> — patch and continue</li>
+<li><strong>Fix safely</strong> — replay with idempotency gates</li>
+<li><strong>Stay framework-free</strong> — works with any language</li>
+</ol>
+<p>That list is exactly AgentCrash.</p>
+<hr />
+<h2 id="30-second-explanation-to-anyone">30-second explanation to anyone</h2>
+<blockquote>
+<p>"Add <code>@ac.traced</code> to your tools, run your agent, open our dashboard. You get a step-by-step trace, the real root cause with evidence, breakpoints where you can change data live, and safe replay. It works with any language through three HTTP calls. Local, free, open source."</p>
+</blockquote>
+<hr />
+<h2 id="paths">Paths</h2>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>This guide</td>
+<td><code>docs/DEBUG_YOUR_AGENT.md</code></td>
+</tr>
+<tr>
+<td>Python SDK</td>
+<td><code>sdk/agentcrash/client.py</code></td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td><code>http://localhost:8000</code></td>
+</tr>
+<tr>
+<td>Non-Python agents</td>
+<td><code>docs/FOREIGN_AGENTS.md</code></td>
+</tr>
+<tr>
+<td>Full docs</td>
+<td><code>AgentCrash_Handbook.pdf</code></td>
+</tr>
+</tbody>
+</table></section><section class="doc"><h1>5-8 Minute Showcase Run of Show</h1><h1 id="agentcrash-5-to-8-minute-showcase-run-of-show">AgentCrash — 5 to 8 Minute Showcase (Run of Show)</h1>
 <p><strong>This is the only document you need on demo day.</strong>
 Follow it in order. The words in <strong>"Say:"</strong> blocks are what you speak. The commands and clicks are what you do.</p>
 <p>Everything runs locally. We say plainly: <em>"today it runs locally; next we are hardening it for production and public hosting."</em></p>
@@ -3297,8 +3472,8 @@ price_usage(&quot;gpt-4o-mini&quot;, 800, 200, prices=prices)
 <p>AgentCrash is an open-source, local-first debugger, flight recorder and recovery engine for autonomous AI agents. Run an agent (or bring your own), record every tool call and decision, find the step that actually caused a failure, see how a bad value propagated, and safely replay from a checkpoint — with idempotency gates on side effects.</p>
 <p><strong>Positioning: AI agent debugging &amp; recovery — not another observability dashboard.</strong></p>
 <blockquote>
-<p><strong>Demo day?</strong> Start with the <a href="docs/SHOWCASE_5_8_MIN.md">5-8 Minute Showcase</a> and its PDF <code>AgentCrash_SHOWCASE.pdf</code> — exact words, clicks and timing. Then the <a href="docs/LIVE_DEMO_SCRIPT.md">Live Demo Video Script</a>, <a href="docs/BUILDERS_PLAYBOOK.md">Builder's Playbook</a>, and <a href="docs/MASTER_GUIDE.md">Complete Beginner to Expert Guide</a>.</p>
-<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (80 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
+<p><strong>The product in one line:</strong> connect your existing agent with <code>@ac.traced</code>, then debug it like GDB — breakpoints, inspect, patch data live, root cause with evidence, and safe replay. Start with <a href="docs/DEBUG_YOUR_AGENT.md">Debug YOUR agent</a>. For demo day, use the <a href="docs/SHOWCASE_5_8_MIN.md">5-8 Minute Showcase</a>.</p>
+<p><strong>Want it as one PDF?</strong> <code>AgentCrash_Handbook.pdf</code> (83 pages) contains everything. For demo day only, use <code>AgentCrash_LIVE_DEMO.pdf</code> (17 pages) — a scene-by-scene walkthrough with real screenshots. See <a href="#handbook-pdf">Handbook PDF</a> to regenerate both.</p>
 </blockquote>
 <p><img alt="AgentCrash autopsy" src="screenshots/agentcrash-autopsy.png" /></p>
 <hr />

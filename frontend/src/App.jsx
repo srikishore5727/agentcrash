@@ -6,6 +6,7 @@ import {
 import { api } from './api'
 import Overview from './components/Overview'
 import AgentLab from './components/AgentLab'
+import RemoteDebugger from './components/RemoteDebugger'
 import RunDetail from './components/RunDetail'
 import LiveMonitor from './components/LiveMonitor'
 import { Panel, StatusBadge } from './components/ui'
@@ -146,6 +147,7 @@ export default function App() {
         <nav className="p-3 space-y-1">
           <NavItem icon={LayoutDashboard} label="Overview" active={view === 'overview'} onClick={() => setView('overview')} />
           <NavItem icon={FlaskConical} label="Agent lab" active={view === 'lab'} onClick={() => setView('lab')} />
+          <NavItem icon={Bug} label="Remote debugger" active={view === 'debug'} onClick={() => setView('debug')} />
           <NavItem icon={Radio} label="Live monitor" active={view === 'live'} onClick={() => setView('live')} badge={overview?.active_agents || 0} />
           <NavItem icon={GitBranch} label="Contract engine" active={view === 'contracts'} onClick={() => setView('contracts')} />
         </nav>
@@ -197,6 +199,7 @@ export default function App() {
             <RunDetail runId={runId} onBack={() => setView('overview')} onOpenRun={openRun} notify={notify} />
           )}
           {view === 'lab' && <AgentLab onOpenRun={openRun} notify={notify} />}
+          {view === 'debug' && <RemoteDebugger notify={notify} />}
           {view === 'live' && <LiveMonitor onOpenRun={openRun} notify={notify} />}
           {view === 'contracts' && <ContractsView contracts={overview?.contracts} />}
           <footer className="mt-10 pt-5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-[10px] text-[var(--muted)]">

@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent_runtime, analyzer, db, ingest, recovery, scenarios
+from . import agent_runtime, analyzer, db, ingest, recovery, remote_debug, scenarios
 from .config import ALLOWED_ORIGINS, API_KEY, APP_TITLE, APP_VERSION, BASE_DIR
 
 @asynccontextmanager
@@ -69,6 +69,14 @@ class BreakpointRequest(BaseModel):
 class ResumeRequest(BaseModel):
     patch: Dict[str, Any] = {}
     step_over: bool = False
+    run_id: Optional[str] = None
+
+
+class PauseRequest(BaseModel):
+    run_id: str
+    step: int
+    tool: str
+    input: Dict[str, Any] = {}
 
 
 # --------------------------------------------------------------------------- #
@@ -247,11 +255,33 @@ def get_breakpoints():
 
 @app.post("/api/debug/breakpoints")
 def set_breakpoints(body: BreakpointRequest):
+    if body.clear:
+        db.BREAKPOINTS["steps"].clear()
+        db.BREAKPOINTS["tools"].clear()
+    else:
+        db.BREAKPOINTS["steps"].update(body.steps)
+        db.BREAKPOINTS["tools"].update(body.tools)
     return agent_runtime.set_breakpoints(body.steps, body.tools, body.clear)
+
+
+@app.post("/api/debug/pause")
+def debug_pause(body: PauseRequest):
+    """Called by an external agent before a tool. Blocks if a breakpoint hit."""
+    return remote_debug.pause(body.run_id, body.step, body.tool, body.input)
+
+
+@app.get("/api/debug/sessions")
+def debug_sessions():
+    return remote_debug.sessions()
 
 
 @app.post("/api/debug/resume")
 def resume_debugger(body: ResumeRequest):
+    if body.run_id:
+        result = remote_debug.resume(body.run_id, body.patch, body.step_over)
+        if not result:
+            return JSONResponse({"detail": "no paused session for that run"}, status_code=404)
+        return result
     result = agent_runtime.resume_agent(body.patch, body.step_over)
     if "error" in result:
         return JSONResponse(result, status_code=400)
