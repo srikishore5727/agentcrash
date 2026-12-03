@@ -1,0 +1,338 @@
+<!doctype html><html><head><meta charset='utf-8'><title>AgentCrash Problem Statement</title><style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.5; color: #1e293b;
+  margin: 0; padding: 0;
+}
+.cover { text-align: center; padding-top: 105mm; page-break-after: always; }
+.cover .brand { font-size: 13pt; letter-spacing: .35em; color: #0891b2; font-weight: 700; }
+.cover h1 { font-size: 31pt; margin: 14px 0 6px; color: #0f172a; border: 0; }
+.cover .tagline { font-size: 14pt; color: #0e7490; margin-bottom: 28px; }
+.cover .meta { font-size: 10pt; color: #475569; line-height: 1.9; }
+.cover .features { margin: 34px auto 0; max-width: 130mm; text-align: left; font-size: 9.5pt;
+  border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 22px; background: #f8fafc; }
+.cover .features li { margin: 4px 0; }
+.toc { page-break-after: always; }
+.toc h1 { border: 0; }
+.toc ol { font-size: 10.5pt; line-height: 2; }
+.toc li { margin: 4px 0; }
+.doc { page-break-before: always; }
+.doc > h1:first-child { font-size: 21pt; color: #0e7490; border-bottom: 3px solid #22d3ee;
+  padding-bottom: 8px; margin-top: 0; }
+h1 { font-size: 17pt; color: #0e7490; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; }
+h2 { font-size: 13.5pt; color: #075985; margin-top: 20px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #334155; margin-top: 16px; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+strong { color: #0f172a; }
+a { color: #0891b2; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt;
+  background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 1px 3px; }
+pre { background: #0d1424; color: #dbeafe; border-radius: 7px; padding: 10px 12px;
+  font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+  page-break-inside: avoid; border: 1px solid #1e293b; }
+pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px;
+  font-size: 8.4pt; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #e0f2fe; color: #075985; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { border-left: 4px solid #22d3ee; margin: 10px 0; padding: 6px 12px;
+  background: #f0f9ff; color: #0c4a6e; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 10px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
+.footer-note { margin-top: 30px; padding: 12px; border: 1px solid #cbd5e1;
+  background: #f8fafc; border-radius: 6px; font-size: 8.6pt; color: #475569; }
+</style></head><body>
+<div class="cover">
+  <div class="brand">HACKATHON SUBMISSION</div>
+  <h1>AgentCrash</h1>
+  <div class="tagline">Problem Statement &amp; Proposed Solution</div>
+  <div class="meta">
+    Debug AI agents like you debug software<br>
+    Local-first · Open source · Framework-agnostic · $0 cost<br>
+    github.com/srikishore5727/agentcrash
+  </div>
+  <div class="features">
+    <b>The ask</b>
+    <p>AI agents fail after dozens of autonomous actions, but logs show only the final error.
+    Teams need a debugger that finds the real cause, pauses a live agent, changes data,
+    and replays the fix safely — for any agent, in any language.</p>
+  </div>
+</div>
+<section class='doc'><h1 id="agentcrash-problem-statement-proposed-solution">AgentCrash — Problem Statement &amp; Proposed Solution</h1>
+<p><strong>Hackathon submission</strong>
+<strong>Team / Student:</strong> Srikishore S
+<strong>Repository:</strong> https://github.com/srikishore5727/agentcrash
+<strong>Date:</strong> December 2026</p>
+<hr />
+<h2 id="1-executive-summary">1. Executive summary</h2>
+<p>AI agents are moving from answering questions to <strong>taking actions</strong>: searching the web, calling APIs, modifying databases, sending emails and processing payments. A single request can produce dozens of autonomous tool calls before it succeeds or fails.</p>
+<p>When such an agent fails, existing logs usually show only the <strong>final error</strong> — for example <code>INVALID_CURRENCY</code> from a payment gateway. The actual mistake often happened several steps earlier, such as an agent silently converting <code>₹5,000</code> into <code>$5,000</code> while generating an email. Developers are left reading large traces, guessing, and trying to reproduce non-deterministic behaviour.</p>
+<p><strong>AgentCrash is a local-first debugger, flight recorder and recovery engine for AI agents.</strong> It records every tool call with its inputs and outputs, detects root causes using deterministic contracts, presents evidence, lets developers pause a running agent and change its data like GDB, and safely replays from a checkpoint with approval gates for side effects. It connects to existing agents in any language via a small Python SDK or three HTTP calls.</p>
+<p>We validated the product with two real multi-file agents: one with an injected bug and one clean. The broken agent's payment failure is traced back to the exact earlier tool call, fixed live at a breakpoint, and recovered through replay. The clean agent produces zero findings.</p>
+<hr />
+<h2 id="2-problem-statement">2. Problem statement</h2>
+<h3 id="21-the-real-world-problem">2.1 The real-world problem</h3>
+<p>Traditional software is deterministic. A crash produces a stack trace, a line number, variables and a reproducible path. Developers can attach GDB, set breakpoints, inspect memory and stop execution.</p>
+<p>AI agents are different:</p>
+<ul>
+<li>They are <strong>probabilistic</strong> — the same input can produce a different plan</li>
+<li>They are <strong>long-horizon</strong> — one task can involve dozens of tool calls</li>
+<li>They are <strong>compounding</strong> — an error in step 3 can surface as a crash in step 9</li>
+<li>They are <strong>silent</strong> — many failures never raise an error; the agent confidently produces a wrong result</li>
+<li>They are <strong>framework-diverse</strong> — teams build agents with LangGraph, CrewAI, custom loops, or in any language</li>
+</ul>
+<p>A log line like <code>Tool execution failed</code> does not answer the questions developers actually have:</p>
+<ol>
+<li>What did the agent see at each step?</li>
+<li>Which tool call first went wrong?</li>
+<li>Why did that step go wrong?</li>
+<li>How did the bad value spread to the final failure?</li>
+<li>Can we reproduce and fix it without causing duplicate real-world side effects?</li>
+</ol>
+<h3 id="22-illustrative-failure-chain">2.2 Illustrative failure chain</h3>
+<pre><code>User request: &quot;Refund order 9281 and email the customer&quot;
+
+1  search_customer   ✓
+2  search_order      ✓  amount=5000, currency=INR
+3  get_policy        ✓
+4  refund_api        ✓
+5  verify_refund     ✓
+6  generate_email    ⚠  received INR, emitted USD   ← REAL CAUSE
+7  send_email        ✗  INVALID_CURRENCY            ← VISIBLE ERROR
+</code></pre>
+<p>The final error is at step 7. The root cause is at step 6. Most observability tools show the trace, but the developer still has to manually inspect it and guess.</p>
+<h3 id="23-evidence-that-this-problem-matters">2.3 Evidence that this problem matters</h3>
+<ul>
+<li>An industry study of deployed agents found that <strong>74% rely primarily on human-in-the-loop evaluation</strong> and that reliability remains the main unsolved challenge (<a href="https://arxiv.org/html/2512.04123v1">Measuring Agents in Production</a>).</li>
+<li>Research on production agent runtimes documents <strong>silent failures</strong> where errors never reach humans in actionable form (<a href="https://arxiv.org/html/2606.14589">Silent Failures in LLM Agent Runtime</a>).</li>
+<li>A field-wide assessment found that agent telemetry captures what agents did, but <strong>how they arrived at a decision remains an open problem</strong> (<a href="https://partnershiponai.org/wp-content/uploads/2026/10/PAI_obervability-gap-in-ai-agents.pdf">Partnership on AI</a>).</li>
+<li>Published automated root-cause attribution accuracy is low (8–33% in several studies), so LLM-only diagnosis is not trustworthy enough on its own.</li>
+<li>EMNLP 2026's AgentDebugX confirms the gap: existing tools replay traces but provide little support for root cause and recovery (<a href="https://aclanthology.org/2026.emnlp-demos.52">AgentDebugX</a>).</li>
+</ul>
+<h3 id="24-why-existing-tools-are-not-enough">2.4 Why existing tools are not enough</h3>
+<table>
+<thead>
+<tr>
+<th>Tool category</th>
+<th>Strength</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LangSmith, Langfuse, Braintrust</td>
+<td>Tracing, evaluation, datasets, replay from a step</td>
+<td>Post-mortem; framework-centric; no live breakpoints or data patching</td>
+</tr>
+<tr>
+<td>Arize Phoenix / AX</td>
+<td>OpenTelemetry tracing, local debugging, failure discovery</td>
+<td>No GDB-style pause/continue or deterministic evidence chain</td>
+</tr>
+<tr>
+<td>Research tools (AgentDebugX, AgentRx)</td>
+<td>Root-cause attribution research</td>
+<td>CLI/research oriented; not an interactive everyday debugger</td>
+</tr>
+<tr>
+<td>Plain logs</td>
+<td>Cheap and universal</td>
+<td>Show the crash, not the causal chain</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The missing product:</strong> a simple, framework-agnostic debugger that works on the developer's own agent, in real time, with breakpoints, evidence-backed root cause and safe replay.</p>
+<hr />
+<h2 id="3-proposed-solution-agentcrash">3. Proposed solution — AgentCrash</h2>
+<h3 id="31-one-line-description">3.1 One-line description</h3>
+<blockquote>
+<p><strong>AgentCrash is GDB + a flight recorder + a recovery system for AI agents.</strong></p>
+</blockquote>
+<p>Tagline: <strong>Debug AI agents like you debug software.</strong></p>
+<h3 id="32-three-pillars">3.2 Three pillars</h3>
+<table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Question</th>
+<th>Features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔍 <strong>Understand</strong></td>
+<td>What happened?</td>
+<td>Full trace recording, live timeline, step inspector, watch variables</td>
+</tr>
+<tr>
+<td>🧠 <strong>Diagnose</strong></td>
+<td>Why did it happen?</td>
+<td>Deterministic contracts, root cause, evidence chain, causal graph</td>
+</tr>
+<tr>
+<td>🔁 <strong>Recover</strong></td>
+<td>Can we safely fix it?</td>
+<td>Breakpoints, live data patching, checkpoint replay, idempotency gate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-key-features">3.3 Key features</h3>
+<ol>
+<li><strong>Trace every tool call</strong> — tool name, input, output, status, latency, cost and timestamp, persisted before the next step.</li>
+<li><strong>Execution timeline</strong> — step-by-step view of the whole run, clickable for detail.</li>
+<li><strong>Step inspector</strong> — exact input, output, error, duration, side-effect flag and checkpoint.</li>
+<li><strong>Deterministic contract engine (C1–C5)</strong> — value lineage, no-progress loops, runaway budget, side-effect discipline and stale data.</li>
+<li><strong>Root cause with evidence</strong> — the earliest verifiable failing step, with supporting values and confidence; evidence is kept separate from interpretation.</li>
+<li><strong>Causal lineage graph</strong> — shows how a corrupted value propagated from origin to visible failure.</li>
+<li><strong>Remote breakpoints</strong> — pause an external agent before a chosen tool or step, inspect its input, edit it, then continue or step over.</li>
+<li><strong>Live data manipulation</strong> — change a value at a breakpoint without editing code.</li>
+<li><strong>Safe replay</strong> — re-run from a safe checkpoint; side effects such as email and payment pause for approval and reuse an idempotency key.</li>
+<li><strong>Loop detection and kill switch</strong> — detect repeated identical tool calls and stop runaway agents at the last safe checkpoint.</li>
+<li><strong>Universal integration</strong> — Python SDK or three HTTP calls; Rust, Go, Java, JavaScript and any framework work.</li>
+<li><strong>Honest cost metrics</strong> — per-step cost marked <code>measured</code> from provider usage or <code>estimated</code>, never mixed.</li>
+</ol>
+<h3 id="34-how-integration-works">3.4 How integration works</h3>
+<pre><code class="language-python">from agentcrash import AgentCrash, instrument
+
+ac = AgentCrash()                          # connect to localhost:8000
+run_id = ac.start(&quot;MyAgent&quot;, &quot;task&quot;)       # start one run
+
+tools = instrument(my_tools_file, client=ac, pause=True)
+# every public tool in that file is now traced + breakpoint-able
+</code></pre>
+<p>For non-Python agents:</p>
+<pre><code>POST /api/ingest/start   → run_id
+POST /api/ingest/event   → step_id, tool, input, output
+POST /api/ingest/finish  → automatic analysis
+POST /api/debug/pause    → breakpoint before a tool
+</code></pre>
+<p>No agent rewrite. No framework lock-in. No API key. No cloud dependency.</p>
+<h3 id="35-architecture">3.5 Architecture</h3>
+<pre><code>YOUR AGENT (any language / framework)
+        │
+        ▼
+SDK (@traced, instrument)  or  HTTP ingest
+        │
+        ▼
+Event recorder ──► SQLite trace store
+        │
+        ▼
+Analyzer (contracts C1–C5) ──► Findings + causal graph
+        │
+        ▼
+FastAPI ──► React dashboard
+        │
+        ▼
+Recovery engine (checkpoint replay + idempotency gate)
+</code></pre>
+<p>One event per action:</p>
+<pre><code class="language-json">{
+  &quot;run_id&quot;: &quot;run_4701&quot;,
+  &quot;step_id&quot;: 5,
+  &quot;tool&quot;: &quot;format_confirmation&quot;,
+  &quot;input&quot;:  {&quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;},
+  &quot;output&quot;: {&quot;currency&quot;: &quot;USD&quot;, &quot;body&quot;: &quot;Your payment of $5,000 has been processed.&quot;},
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;duration_ms&quot;: 120,
+  &quot;side_effect&quot;: false
+}
+</code></pre>
+<h3 id="36-trust-and-honesty">3.6 Trust and honesty</h3>
+<ul>
+<li>The trace is <strong>fact</strong>; the diagnosis is a <strong>hypothesis supported by evidence</strong>.</li>
+<li>Confidence comes from deterministic rule strength, not an LLM guess.</li>
+<li>If no contract fires, AgentCrash says so and points at the failing step.</li>
+<li>Replay is safe-prefix only; destructive actions are never replayed blindly.</li>
+<li>The MVP is local-first; production hardening (accounts, audit logs, distributed storage) is a documented roadmap item.</li>
+</ul>
+<hr />
+<h2 id="4-validation-and-demo">4. Validation and demo</h2>
+<p>We built two real multi-file order-fulfilment agents in <code>demo_agents/</code>:</p>
+<pre><code>core/planner.py
+core/tools/catalog.py     → find_order, check_inventory
+core/tools/billing.py     → calculate_total, charge_card
+core/tools/messaging.py   → format_confirmation, send_email
+buggy_agent/main.py       → BUG = True
+clean_agent/main.py       → BUG = False
+</code></pre>
+<h3 id="41-broken-agent">4.1 Broken agent</h3>
+<pre><code>❌ Agent failed: INVALID_CURRENCY: gateway expects INR, got USD for order 9281
+</code></pre>
+<p>AgentCrash result:</p>
+<pre><code>Cause: In-step context transformation: currency INR → USD
+Origin: step 5 (format_confirmation)
+Visible failure: step 6 (charge_card)
+Confidence: 94%
+</code></pre>
+<p>Evidence chain:</p>
+<ul>
+<li>step 5 received <code>currency: "INR"</code></li>
+<li>step 5 emitted <code>currency: "USD"</code></li>
+<li>generated text contained <code>$</code></li>
+</ul>
+<h3 id="42-live-debugging">4.2 Live debugging</h3>
+<p>With a breakpoint on <code>format_confirmation</code>, the agent paused. We changed <code>buggy</code> from <code>true</code> to <code>false</code> in the browser and clicked Continue. The workflow then completed:</p>
+<pre><code>🔧 format_confirmation
+🔧 charge_card
+🔧 send_email
+✅ Agent finished successfully.
+</code></pre>
+<p>No agent code was changed.</p>
+<h3 id="43-clean-agent">4.3 Clean agent</h3>
+<p>The identical agent without injected bug completed all steps with <strong>zero findings</strong>, proving the system does not invent problems.</p>
+<h3 id="44-verification">4.4 Verification</h3>
+<ul>
+<li>6 automated pytest tests pass</li>
+<li>End-to-end smoke test: 10/10 checks pass</li>
+<li>CI runs on every push and is green</li>
+<li>Docker build succeeds and serves the dashboard</li>
+<li>npm dashboard build succeeds</li>
+</ul>
+<hr />
+<h2 id="5-impact">5. Impact</h2>
+<h3 id="for-developers">For developers</h3>
+<ul>
+<li>Debug in minutes instead of reading hundreds of log lines</li>
+<li>Reproduce non-deterministic failures with exact recorded inputs</li>
+<li>Pause a live agent, inspect values and try fixes without editing code</li>
+<li>Trust the diagnosis because evidence is shown separately</li>
+</ul>
+<h3 id="for-companies-building-agents">For companies building agents</h3>
+<ul>
+<li>Reduce production incidents and wasted API spend from loops</li>
+<li>Prevent duplicate payments, emails and destructive actions</li>
+<li>Keep debugging data local and private</li>
+<li>Onboard any agent regardless of framework or language</li>
+</ul>
+<h3 id="for-the-ecosystem">For the ecosystem</h3>
+<ul>
+<li>Open source (MIT) and free to run locally</li>
+<li>Framework-agnostic integration protocol</li>
+<li>Clear contribution paths: new contracts, adapters and recovery strategies</li>
+</ul>
+<hr />
+<h2 id="6-feasibility-and-roadmap">6. Feasibility and roadmap</h2>
+<p><strong>Built today:</strong> tracing, timeline, step inspector, contracts, root cause, evidence, causal graph, remote breakpoints, step-over, live data patching, replay, idempotency approval, loop detection, kill switch, SDK, HTTP ingest, CLI, CI, Docker.</p>
+<p><strong>Next:</strong> multi-user accounts, hosted persistence, audit logs, sampling, framework adapters (LangGraph, CrewAI, OTLP), one-click cloud deployment.</p>
+<p>The repository is public: <strong>https://github.com/srikishore5727/agentcrash</strong></p>
+<hr />
+<h2 id="7-conclusion">7. Conclusion</h2>
+<p>AI agents are becoming autonomous software workers, but the tooling to debug them is still in its infancy. Existing observability tools show what happened; they do not let developers stop an agent, change its data, prove the root cause and safely recover.</p>
+<p>AgentCrash fills this gap with a simple, local, open-source, framework-agnostic debugger. It solves a real production problem for the companies and developers building the next generation of autonomous systems.</p>
+<p><strong>If an agent performs 50 actions and fails on action 50, would you rather read 500 lines of logs, or click the exact action that caused the failure?</strong></p>
+<p>That is AgentCrash.</p>
+<hr />
+<h2 id="references">References</h2>
+<ol>
+<li>Measuring Agents in Production — https://arxiv.org/html/2512.04123v1</li>
+<li>AgentDebugX: EMNLP 2026 Demo — https://aclanthology.org/2026.emnlp-demos.52</li>
+<li>Microsoft AgentRx — https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/</li>
+<li>Silent Failures in Production LLM Agent Runtime — https://arxiv.org/html/2606.14589</li>
+<li>The Observability Gap in AI Agents, Partnership on AI — https://partnershiponai.org/wp-content/uploads/2026/10/PAI_obervability-gap-in-ai-agents.pdf</li>
+<li>Best AI Observability Tools for Agents 2026, Arize — https://arize.com/blog/best-ai-observability-tools-for-autonomous-agents-in-2026</li>
+</ol></section></body></html>
