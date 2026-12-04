@@ -1,0 +1,828 @@
+<!doctype html><html><head><meta charset='utf-8'><title>AgentCrash Complete Demo &amp; Live Showcase Guide</title><style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.5; color: #1e293b;
+  margin: 0; padding: 0;
+}
+.cover { text-align: center; padding-top: 105mm; page-break-after: always; }
+.cover .brand { font-size: 13pt; letter-spacing: .35em; color: #0891b2; font-weight: 700; }
+.cover h1 { font-size: 31pt; margin: 14px 0 6px; color: #0f172a; border: 0; }
+.cover .tagline { font-size: 14pt; color: #0e7490; margin-bottom: 28px; }
+.cover .meta { font-size: 10pt; color: #475569; line-height: 1.9; }
+.cover .features { margin: 34px auto 0; max-width: 130mm; text-align: left; font-size: 9.5pt;
+  border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 22px; background: #f8fafc; }
+.cover .features li { margin: 4px 0; }
+.toc { page-break-after: always; }
+.toc h1 { border: 0; }
+.toc ol { font-size: 10.5pt; line-height: 2; }
+.toc li { margin: 4px 0; }
+.doc { page-break-before: always; }
+.doc > h1:first-child { font-size: 21pt; color: #0e7490; border-bottom: 3px solid #22d3ee;
+  padding-bottom: 8px; margin-top: 0; }
+h1 { font-size: 17pt; color: #0e7490; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; }
+h2 { font-size: 13.5pt; color: #075985; margin-top: 20px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #334155; margin-top: 16px; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+strong { color: #0f172a; }
+a { color: #0891b2; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt;
+  background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 1px 3px; }
+pre { background: #0d1424; color: #dbeafe; border-radius: 7px; padding: 10px 12px;
+  font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+  page-break-inside: avoid; border: 1px solid #1e293b; }
+pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px;
+  font-size: 8.4pt; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #e0f2fe; color: #075985; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { border-left: 4px solid #22d3ee; margin: 10px 0; padding: 6px 12px;
+  background: #f0f9ff; color: #0c4a6e; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 10px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
+.footer-note { margin-top: 30px; padding: 12px; border: 1px solid #cbd5e1;
+  background: #f8fafc; border-radius: 6px; font-size: 8.6pt; color: #475569; }
+</style></head><body>
+<div class="cover">
+  <div class="brand">AGENTCRASH</div>
+  <h1>Complete Demo &amp;<br>Live Showcase Guide</h1>
+  <div class="tagline">Debug AI agents like you debug software.</div>
+  <div class="meta">
+    Problem → Product → Why it is different → Full 13-scene demo<br>
+    Two sample agents + your own blog agent · all features · 12 real screenshots<br>
+    Simple English · Read top to bottom
+  </div>
+  <div class="features">
+    <b>Inside</b>
+    <ol>
+      <li>The problem: agents fail late, mistakes happen early</li>
+      <li>The product: GDB + flight recorder + recovery for agents</li>
+      <li>Why it beats logging-only and tracing-only tools</li>
+      <li>13 scenes: buggy, clean, and your own agent — with exact words</li>
+      <li>Feature map, judge answers, troubleshooting, final checklist</li>
+    </ol>
+  </div>
+</div>
+<section class='doc'><h1 id="agentcrash-complete-demo-live-showcase-guide">AgentCrash — Complete Demo &amp; Live Showcase Guide</h1>
+<p><strong>Read this PDF from top to bottom.</strong> It explains the problem, why this product is different, and exactly what to click and say — in simple English.</p>
+<hr />
+<h2 id="part-0-how-to-use-this-guide">PART 0 — How to use this guide</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it gives you</th>
+<th>When to read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The problem — say this before touching the computer</td>
+<td>Learn once</td>
+</tr>
+<tr>
+<td>2</td>
+<td>What AgentCrash is and why it is different</td>
+<td>Learn once</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Start the product</td>
+<td>Before recording</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>The 13-scene showcase</strong> — clicks, outputs, exact words</td>
+<td>While recording</td>
+</tr>
+<tr>
+<td>5–8</td>
+<td>Feature map, judge answers, fixes, checklist</td>
+<td>Keep as backup</td>
+</tr>
+</tbody>
+</table>
+<p>Every scene has three things: <strong>what to click</strong>, <strong>what you will see</strong>, and <strong>what to SAY</strong>. Read the <strong>SAY</strong> lines out loud. That is the whole presentation.</p>
+<hr />
+<h2 id="part-1-the-problem-say-this-first">PART 1 — The problem (say this first)</h2>
+<h3 id="11-what-is-an-ai-agent">1.1 What is an AI agent?</h3>
+<p>A <strong>chatbot</strong> answers a question. An <strong>agent</strong> does work.</p>
+<pre><code>You:  &quot;Process order 9281 and email the customer&quot;
+
+Agent: find order → check stock → calculate total
+       → write email → charge card → send email
+</code></pre>
+<p>Each action is a <strong>tool call</strong>. One request can produce dozens of tool calls.</p>
+<h3 id="12-what-goes-wrong">1.2 What goes wrong</h3>
+<p>In normal software, a crash gives you a stack trace, a line number and variables. You can reproduce it.</p>
+<p>An agent usually gives you one line:</p>
+<pre><code>ERROR: INVALID_CURRENCY
+</code></pre>
+<p>But the real mistake happened several steps earlier:</p>
+<pre><code>1  find_order           ✓  amount=5000, currency=INR
+2  check_inventory      ✓
+3  calculate_total      ✓
+4  format_confirmation  ✓  received INR, emitted USD   ← REAL CAUSE
+5  charge_card          ✗  INVALID_CURRENCY            ← VISIBLE ERROR
+</code></pre>
+<p>The error appeared at step 5. The mistake was made at step 4. <strong>That gap is the problem.</strong></p>
+<h3 id="13-the-five-questions-developers-actually-ask">1.3 The five questions developers actually ask</h3>
+<ol>
+<li>What did the agent see at each step?</li>
+<li>Which tool call first went wrong?</li>
+<li>Why did that step go wrong?</li>
+<li>How did the bad value travel to the final failure?</li>
+<li>Can we fix it without causing duplicate real-world side effects?</li>
+</ol>
+<p>Logs answer none of these.</p>
+<h3 id="14-why-this-matters-in-real-life">1.4 Why this matters in real life</h3>
+<table>
+<thead>
+<tr>
+<th>Real situation</th>
+<th>Real cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent writes <code>$5,000</code> instead of <code>₹5,000</code></td>
+<td>Wrong payment, angry customer</td>
+</tr>
+<tr>
+<td>Agent loops and calls an API 500 times</td>
+<td>Wasted API money</td>
+</tr>
+<tr>
+<td>Agent sends the same email/payment twice</td>
+<td>Duplicate side effect</td>
+</tr>
+<tr>
+<td>Agent produces a confident wrong answer</td>
+<td>Silent failure nobody notices</td>
+</tr>
+<tr>
+<td>Same input gives a different result</td>
+<td>Cannot reproduce, cannot fix</td>
+</tr>
+</tbody>
+</table>
+<h3 id="15-why-existing-tools-are-not-enough">1.5 Why existing tools are not enough</h3>
+<table>
+<thead>
+<tr>
+<th>Tool type</th>
+<th>Good at</th>
+<th>Missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LangSmith, Langfuse, Braintrust</td>
+<td>Traces, evaluation, datasets</td>
+<td>Post-mortem only; framework-specific; no live breakpoints or data patching</td>
+</tr>
+<tr>
+<td>Arize Phoenix / AX</td>
+<td>OpenTelemetry tracing, local viewing</td>
+<td>No GDB-style pause/continue, no evidence-backed root cause</td>
+</tr>
+<tr>
+<td>Research tools (AgentDebugX, AgentRx)</td>
+<td>Root-cause research</td>
+<td>CLI/research oriented, not an everyday debugger</td>
+</tr>
+<tr>
+<td>Plain logs</td>
+<td>Cheap and universal</td>
+<td>Show the crash, not the chain</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The missing product:</strong> a simple debugger that works on your own agent, in real time, with breakpoints, evidence and safe recovery.</p>
+<h3 id="the-one-line-to-memorise">The one line to memorise</h3>
+<blockquote>
+<p>"Logs show the crash. AgentCrash shows the chain that caused the crash — and lets you fix it live."</p>
+</blockquote>
+<hr />
+<h2 id="part-2-meet-agentcrash">PART 2 — Meet AgentCrash</h2>
+<h3 id="21-one-line-description">2.1 One-line description</h3>
+<blockquote>
+<p><strong>AgentCrash is GDB + a flight recorder + a recovery system for AI agents.</strong></p>
+</blockquote>
+<p>Tagline: <strong>Debug AI agents like you debug software.</strong></p>
+<h3 id="22-gdb-agentcrash">2.2 GDB → AgentCrash</h3>
+<table>
+<thead>
+<tr>
+<th>GDB (C programs)</th>
+<th>AgentCrash (AI agents)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break 5</code></td>
+<td>Breakpoint on a step or tool name</td>
+</tr>
+<tr>
+<td><code>print x</code></td>
+<td>Step inspector / watch variables</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td>Step over</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td>Continue, optionally with patched data</td>
+</tr>
+<tr>
+<td><code>backtrace</code></td>
+<td>Execution timeline</td>
+</tr>
+<tr>
+<td>Re-run after fix</td>
+<td>Replay from a safe checkpoint</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-three-pillars">2.3 Three pillars</h3>
+<table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Question it answers</th>
+<th>Features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔍 <strong>Understand</strong></td>
+<td>What happened?</td>
+<td>Trace every tool call, live timeline, step inspector</td>
+</tr>
+<tr>
+<td>🧠 <strong>Diagnose</strong></td>
+<td>Why did it happen?</td>
+<td>Deterministic contracts C1–C5, root cause, evidence chain, causal graph</td>
+</tr>
+<tr>
+<td>🔁 <strong>Recover</strong></td>
+<td>Can we fix it safely?</td>
+<td>Breakpoints, live data patching, checkpoint replay, approval gate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24-why-it-is-different-the-innovation">2.4 Why it is different — the innovation</h3>
+<table>
+<thead>
+<tr>
+<th>Other tools</th>
+<th>AgentCrash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Watch a run <strong>after</strong> it ends</td>
+<td><strong>Pause a live agent</strong> while it is running</td>
+</tr>
+<tr>
+<td>Show a trace; you find the cause yourself</td>
+<td><strong>Deterministic evidence chain</strong> points to the real cause</td>
+</tr>
+<tr>
+<td>Diagnosis often an LLM guess</td>
+<td><strong>Rules C1–C5</strong>, no guessing, confidence from rule strength</td>
+</tr>
+<tr>
+<td>Replay is for viewing</td>
+<td>Replay is a <strong>safe recovery</strong>: new run + approval before side effects</td>
+</tr>
+<tr>
+<td>Tied to one framework</td>
+<td><strong>Any agent, any language</strong>: Python SDK or 3 HTTP calls</td>
+</tr>
+<tr>
+<td>Cloud account often required</td>
+<td><strong>Local-first, open source, $0</strong></td>
+</tr>
+<tr>
+<td>No control during execution</td>
+<td><strong>Breakpoint → patch data → continue</strong>, like GDB</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-real-time-problems-we-solve">2.5 Real-time problems we solve</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>How AgentCrash solves it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error appears late, cause is early</td>
+<td>Timeline + Autopsy find the earliest bad step</td>
+</tr>
+<tr>
+<td>Bad value spreads through steps</td>
+<td>Causal graph shows the red path from cause to failure</td>
+</tr>
+<tr>
+<td>Need a quick experiment</td>
+<td>Pause at breakpoint, change one value, continue — no code edit</td>
+</tr>
+<tr>
+<td>Risk of duplicate payment/email</td>
+<td>Replay pauses for approval and uses an idempotency key</td>
+</tr>
+<tr>
+<td>Runaway loop burns money</td>
+<td>Contract C2/C3 detect no-progress and budget overrun</td>
+</tr>
+<tr>
+<td>Clean agent falsely accused</td>
+<td>Zero findings on successful runs — no invented problems</td>
+</tr>
+<tr>
+<td>Different frameworks/languages</td>
+<td>Three HTTP calls: start, event, finish</td>
+</tr>
+</tbody>
+</table>
+<h3 id="26-honest-notes-good-to-say-out-loud">2.6 Honest notes (good to say out loud)</h3>
+<ul>
+<li>The trace is <strong>fact</strong>; the diagnosis is <strong>evidence-backed interpretation</strong>, not magic AI.</li>
+<li>If no rule fires, we say so and point at the failing step.</li>
+<li>Replay <strong>never overwrites</strong> the original failed run.</li>
+<li>The tool runs locally today at <strong>$0</strong>. Production hardening (accounts, audit logs, hosting) is on the roadmap.</li>
+</ul>
+<hr />
+<h2 id="part-3-start-the-product">PART 3 — Start the product</h2>
+<pre><code class="language-powershell">cd C:\Users\sriki\agentcrash
+python backend/run.py
+</code></pre>
+<p>Open <strong>http://localhost:8000</strong></p>
+<p>The sidebar has only three items:</p>
+<ul>
+<li><strong>Runs</strong> — agents you connect</li>
+<li><strong>Remote debugger</strong> — breakpoints and live control</li>
+<li><strong>Connect agent</strong> — copy-paste integration code</li>
+</ul>
+<p>Nothing fake. No demo buttons. No fake cost card.</p>
+<p>Clean the screen: click <strong>Clear all traces</strong> and confirm.</p>
+<p><img alt="Clean runs screen" src="screenshots/v-01-runs.png" /></p>
+<hr />
+<h2 id="part-4-the-showcase-13-scenes">PART 4 — The showcase: 13 scenes</h2>
+<p>Do these in order. Total time: 3–5 minutes.</p>
+<h3 id="scene-0-clean-start-10-seconds">Scene 0 — Clean start (10 seconds)</h3>
+<p>Check: no runs in the sidebar, no breakpoints. If unsure, click <strong>Clear all traces</strong> and <strong>Clear breakpoints</strong>.</p>
+<h3 id="scene-1-opening-15-seconds">Scene 1 — Opening (15 seconds)</h3>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"An AI agent can take many actions before it fails. A normal log shows only the final error. Today I will show how AgentCrash finds the real cause, pauses a live agent, changes its data, and safely replays the fix."</p>
+</blockquote>
+<h3 id="scene-2-run-the-broken-sample-agent-20-seconds">Scene 2 — Run the broken sample agent (20 seconds)</h3>
+<pre><code class="language-powershell">cd C:\Users\sriki\agentcrash\demo_agents\buggy_agent
+python main.py
+</code></pre>
+<p>Terminal shows:</p>
+<pre><code>❌ Agent failed: INVALID_CURRENCY: gateway expects INR, got USD for order 9281
+</code></pre>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"This is all a normal log tells us. The payment failed. Why?"</p>
+</blockquote>
+<h3 id="scene-3-timeline-backtrace-25-seconds">Scene 3 — Timeline / backtrace (25 seconds)</h3>
+<p>Browser → <strong>Runs</strong> → <code>OrderAgent-BUGGY</code> → <strong>Timeline</strong>.</p>
+<p><img alt="Timeline" src="screenshots/v-02-timeline.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"AgentCrash recorded the full flow. The first steps worked, then step 5 produced a bad value and step 6 failed."</p>
+</blockquote>
+<p>Click step 5 (<code>format_confirmation</code>) to show its input, output, error, time and cost.</p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"This is the backtrace: step 5 received INR and produced USD. Step 6 failed because of it."</p>
+</blockquote>
+<h3 id="scene-4-autopsy-root-cause-25-seconds">Scene 4 — Autopsy / root cause (25 seconds)</h3>
+<p>Click <strong>Autopsy</strong>.</p>
+<p><img alt="Autopsy" src="screenshots/v-03-autopsy.png" /></p>
+<p>You will see:</p>
+<pre><code>Cause:  In-step context transformation: currency INR → USD
+Origin: step 5 (format_confirmation)
+Visible failure: step 6 (charge_card)
+Confidence: 94%
+</code></pre>
+<p>Evidence: step 5 received <code>INR</code>, step 5 emitted <code>USD</code>, text contained <code>$</code>.</p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The error appeared at step 6, but the cause was step 5. Evidence first, diagnosis second — no AI guessing."</p>
+</blockquote>
+<h3 id="scene-5-causal-graph-15-seconds">Scene 5 — Causal graph (15 seconds)</h3>
+<p>Click <strong>Causal graph</strong>.</p>
+<p><img alt="Causal graph" src="screenshots/v-04-graph.png" /></p>
+<p>Point at the red arc from step 5 to step 6.</p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The red arc shows how the wrong currency travelled from the email step to the payment step."</p>
+</blockquote>
+<h3 id="scene-6-breakpoint-change-data-40-seconds-the-wow-moment">Scene 6 — Breakpoint + change data (40 seconds) — the wow moment</h3>
+<p>Back to <strong>Timeline</strong> → <strong>Debug controls</strong>.</p>
+<ol>
+<li>Tool name: <code>format_confirmation</code> → <strong>Set breakpoint</strong></li>
+<li>Run the buggy agent again: <code>python main.py</code></li>
+<li>Purple banner appears → <strong>Open debugger</strong></li>
+</ol>
+<p><img alt="Paused banner" src="screenshots/v-05-paused-banner.png" /></p>
+<p><img alt="Paused controls" src="screenshots/v-06-paused-controls.png" /></p>
+<p>The pause card shows the real input:</p>
+<pre><code class="language-json">{&quot;amount&quot;: 5000, &quot;currency&quot;: &quot;INR&quot;, &quot;buggy&quot;: true}
+</code></pre>
+<p>Replace <code>{}</code> in the patch box with <strong>only</strong> the field you change:</p>
+<pre><code class="language-json">{&quot;buggy&quot;: false}
+</code></pre>
+<p>Click <strong>Continue</strong>. Terminal now shows:</p>
+<pre><code>🔧 format_confirmation
+🔧 charge_card
+🔧 send_email
+✅ Agent finished successfully.
+</code></pre>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"We stopped a live agent before the bad tool, changed one value in the browser, and continued — without editing code. The <code>buggy</code> switch caused USD; flipping it to false removes the bug for that run."</p>
+</blockquote>
+<p><strong>Note:</strong> changing <code>"currency": "INR"</code> would NOT fix it — the tool still sees <code>buggy: true</code> and overwrites the currency again. Change the field that controls the behaviour.</p>
+<h3 id="scene-7-all-debug-buttons-30-seconds">Scene 7 — All debug buttons (30 seconds)</h3>
+<p>From the pause card:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Meaning</th>
+<th>Kid version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Continue</strong></td>
+<td>Run to the next breakpoint</td>
+<td>"run to the next red dot"</td>
+</tr>
+<tr>
+<td><strong>Step over</strong></td>
+<td>Advance one tool, then pause</td>
+<td>"do one more action, then stop"</td>
+</tr>
+<tr>
+<td><strong>Continue to end</strong></td>
+<td>Ignore all breakpoints and finish</td>
+<td>"ignore red dots, just finish"</td>
+</tr>
+<tr>
+<td><strong>Clear breakpoints</strong></td>
+<td>Remove all breakpoints</td>
+<td>"erase all red dots"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"These are the same controls you use in GDB: continue, step over, and run to the end."</p>
+</blockquote>
+<h3 id="scene-8-replay-recovery-35-seconds">Scene 8 — Replay &amp; recovery (35 seconds)</h3>
+<p>Open the <strong>original failed run</strong> → <strong>Autopsy</strong> → <strong>Replay from step 5</strong>.</p>
+<p>A <strong>new</strong> run appears with <code>[replay]</code> in its name and status <strong>AWAITING APPROVAL</strong>.</p>
+<p>Click the purple banner → <strong>Replay &amp; recovery</strong> → <strong>Approve &amp; resume</strong>.</p>
+<p><img alt="Replay success" src="screenshots/v-07-replay-success.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Replay creates a new run; the original stays as proof. It pauses before the payment for approval so no duplicate side effect happens. Original FAILED, replay SUCCESS."</p>
+</blockquote>
+<h3 id="scene-9-clean-agent-no-false-alarms-20-seconds">Scene 9 — Clean agent / no false alarms (20 seconds)</h3>
+<pre><code class="language-powershell">cd ..\clean_agent
+python main.py
+</code></pre>
+<p>Open the clean run: all green, <strong>zero findings</strong>.</p>
+<p><img alt="Clean run" src="screenshots/v-08-clean-run.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Same agent, no injected bug, zero findings. We do not invent problems on successful runs."</p>
+</blockquote>
+<h3 id="scene-10-connect-your-agent-with-zero-code-changes-20-seconds">Scene 10 — Connect YOUR agent with zero code changes (20 seconds)</h3>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The two sample agents use our SDK directly. But our real agent was never edited. One command wraps its tools automatically."</p>
+</blockquote>
+<pre><code class="language-powershell">agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update MyAgent
+</code></pre>
+<p>What it does: imports your <code>agent.py</code>, wraps its public tool functions, calls your original <code>main()</code>, and sends every step to AgentCrash.</p>
+<h3 id="scene-11-pause-change-data-on-your-blog-agent-50-seconds">Scene 11 — Pause + change data on YOUR blog agent (50 seconds)</h3>
+<p>This is the most convincing scene: your own code, your own data.</p>
+<ol>
+<li><strong>Clear all traces</strong> and <strong>Clear breakpoints</strong></li>
+<li>Open any run → <strong>Timeline</strong> → <strong>Debug controls</strong></li>
+<li>Tool name: <code>build_html</code> → <strong>Set breakpoint</strong></li>
+<li>Run:
+   <code>powershell
+   agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update MyAgent</code></li>
+<li>Purple banner → <strong>Open debugger</strong></li>
+</ol>
+<p><img alt="Blog paused banner" src="screenshots/b-01-banner.png" /></p>
+<p><img alt="Blog paused controls" src="screenshots/b-02-controls.png" /></p>
+<ol start="6">
+<li>Show <code>Original input:</code> — the agent's real article and real reading brief</li>
+<li>Replace <code>{}</code> with:</li>
+</ol>
+<pre><code class="language-json">{&quot;brief&quot;:{&quot;what&quot;:&quot;AgentCrash changed this line LIVE at a breakpoint&quot;,&quot;why&quot;:&quot;No source code was edited&quot;,&quot;learn&quot;:&quot;Compare this with the original article&quot;}}
+</code></pre>
+<ol start="8">
+<li>Click <strong>Continue</strong>. The agent opens <code>daily_tech_read.html</code>.</li>
+</ol>
+<p><img alt="Patched page" src="screenshots/b-03-patched-page.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"This is my own agent — I never edited its code. We paused it before it built the page, changed its reading brief in the browser, and continued. The generated page now contains our words. That is live data manipulation."</p>
+</blockquote>
+<p><strong>Important:</strong> all three keys (<code>what</code>, <code>why</code>, <code>learn</code>) must be present. The other tools (<code>fetch_feed</code>, <code>choose_article</code>, <code>make_reading_brief</code>) contain a date object that cannot survive a JSON round-trip, so do not patch them. <code>build_html</code> + <code>brief</code> is the safe demo.</p>
+<h3 id="scene-12-delete-traces-10-seconds">Scene 12 — Delete traces (10 seconds)</h3>
+<p>Back to <strong>Runs</strong> → <strong>Clear all traces</strong> → confirm.</p>
+<p><img alt="Delete button" src="screenshots/v-09-delete-button.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The user fully controls the data. Traces can be deleted completely."</p>
+</blockquote>
+<h3 id="scene-13-closing-20-seconds">Scene 13 — Closing (20 seconds)</h3>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"AgentCrash is a local, open-source, free debugger for AI agents. It records every step, finds the real cause with evidence, lets you pause and change a live agent, and safely replays the fix. If an agent performs 50 actions and fails on action 50, would you rather read 500 lines of logs, or click the exact action that caused the failure? That's AgentCrash."</p>
+</blockquote>
+<hr />
+<h2 id="part-5-feature-map-where-to-click">PART 5 — Feature map: where to click</h2>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>Where</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See all steps</td>
+<td>Runs → click run → <strong>Timeline</strong></td>
+<td>Full flow, start to end</td>
+</tr>
+<tr>
+<td>Inspect one step</td>
+<td>Click a step</td>
+<td>Input, output, error, latency, cost</td>
+</tr>
+<tr>
+<td>Find the real cause</td>
+<td><strong>Autopsy</strong></td>
+<td>Earliest failing step + evidence + confidence</td>
+</tr>
+<tr>
+<td>See value propagation</td>
+<td><strong>Causal graph</strong></td>
+<td>Red arc from cause to failure</td>
+</tr>
+<tr>
+<td>Pause before a tool</td>
+<td><strong>Debug controls</strong> → set tool name → run again</td>
+<td>Agent stops before that tool</td>
+</tr>
+<tr>
+<td>Change data live</td>
+<td>Pause card → edit JSON → <strong>Continue</strong></td>
+<td>Agent uses your edited input</td>
+</tr>
+<tr>
+<td>Advance one tool</td>
+<td>Pause card → <strong>Step over</strong></td>
+<td>One step, then pause again</td>
+</tr>
+<tr>
+<td>Run to next breakpoint</td>
+<td>Pause card → <strong>Continue</strong></td>
+<td>Next breakpoint or end</td>
+</tr>
+<tr>
+<td>Ignore breakpoints</td>
+<td>Pause card → <strong>Continue to end</strong></td>
+<td>Finishes without pauses</td>
+</tr>
+<tr>
+<td>Remove breakpoints</td>
+<td><strong>Clear breakpoints</strong></td>
+<td>All red dots removed</td>
+</tr>
+<tr>
+<td>Fix from checkpoint</td>
+<td><strong>Replay from step N</strong></td>
+<td>New run, approval before side effects</td>
+</tr>
+<tr>
+<td>Detect loops / runaway</td>
+<td>Contracts C2 / C3</td>
+<td>No-progress and budget overrun flagged</td>
+</tr>
+<tr>
+<td>Detect stale data</td>
+<td>Contract C5</td>
+<td>Old cache value consumed</td>
+</tr>
+<tr>
+<td>Non-Python agents</td>
+<td>3 HTTP calls</td>
+<td>Any language works</td>
+</tr>
+<tr>
+<td>Delete data</td>
+<td><strong>Clear all traces</strong></td>
+<td>Everything removed</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-6-judge-qa-short-answers">PART 6 — Judge Q&amp;A (short answers)</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is this just logging?</td>
+<td>Logs show the crash; we show the chain and let you fix it live.</td>
+</tr>
+<tr>
+<td>Why not LangSmith/Langfuse?</td>
+<td>They trace and evaluate. We debug, intervene and recover.</td>
+</tr>
+<tr>
+<td>Is the root cause AI-generated?</td>
+<td>No. Deterministic contracts C1–C5 plus recorded evidence.</td>
+</tr>
+<tr>
+<td>Can it stop a live agent?</td>
+<td>Yes — breakpoints pause it before a chosen tool.</td>
+</tr>
+<tr>
+<td>Can you patch data live?</td>
+<td>Yes — edit the JSON in the pause card and continue.</td>
+</tr>
+<tr>
+<td>What about duplicate payments?</td>
+<td>Replay pauses at side effects with an idempotency key.</td>
+</tr>
+<tr>
+<td>Does it work with our framework?</td>
+<td>Python SDK or 3 HTTP calls — any framework or language.</td>
+</tr>
+<tr>
+<td>Cost?</td>
+<td>$0 for AgentCrash. Agent cost is measured or labelled estimated.</td>
+</tr>
+<tr>
+<td>Secure?</td>
+<td>Local-first; API key, CORS and redaction available.</td>
+</tr>
+<tr>
+<td>What if no rule fires?</td>
+<td>We say so and point at the failing step. No fake answer.</td>
+</tr>
+<tr>
+<td>Why does Replay create another run?</td>
+<td>The original is kept as proof; the replay is the corrected copy.</td>
+</tr>
+<tr>
+<td>Why AWAITING APPROVAL?</td>
+<td>The replay is paused before a side effect, not failed. Approve it.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-7-if-something-goes-wrong">PART 7 — If something goes wrong</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser blank</td>
+<td>Check <code>python backend/run.py</code> is running</td>
+</tr>
+<tr>
+<td>No run appears</td>
+<td>Wait 3 seconds; dashboard refreshes automatically</td>
+</tr>
+<tr>
+<td>No purple banner</td>
+<td>Tool name must be exactly <code>format_confirmation</code> or <code>build_html</code></td>
+</tr>
+<tr>
+<td>Text disappears while typing</td>
+<td>Already fixed — the patch box no longer resets</td>
+</tr>
+<tr>
+<td>JSON error</td>
+<td>Use double quotes and keep valid JSON</td>
+</tr>
+<tr>
+<td>Blog page shows old patched text</td>
+<td>Run the agent once with <strong>no breakpoints</strong> to regenerate it</td>
+</tr>
+<tr>
+<td>Pauses at 7 places</td>
+<td>You broke on <code>fetch_feed</code> — click <strong>Continue to end</strong></td>
+</tr>
+<tr>
+<td>Agent stuck at pause</td>
+<td>Open newest run → Timeline → <strong>Continue</strong></td>
+</tr>
+<tr>
+<td>Too many old runs</td>
+<td>Click <strong>Clear all traces</strong></td>
+</tr>
+<tr>
+<td>Forgot what to say</td>
+<td>Read the SAY line in the scene</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-8-final-checklist-and-files">PART 8 — Final checklist and files</h2>
+<h3 id="before-you-record">Before you record</h3>
+<ul>
+<li>[ ] Server running: <code>python backend/run.py</code></li>
+<li>[ ] Browser at <code>http://localhost:8000</code></li>
+<li>[ ] Traces cleared, breakpoints cleared</li>
+<li>[ ] Buggy agent ready</li>
+<li>[ ] Clean agent ready</li>
+<li>[ ] Blog agent ready</li>
+<li>[ ] This PDF open</li>
+<li>[ ] Opening and closing lines practised once</li>
+</ul>
+<h3 id="during-recording">During recording</h3>
+<ul>
+<li>[ ] Scene 2: buggy agent fails</li>
+<li>[ ] Scene 4: Autopsy shows step 5 cause</li>
+<li>[ ] Scene 5: causal graph red arc</li>
+<li>[ ] Scene 6: breakpoint patch → success</li>
+<li>[ ] Scene 8: replay → approve → SUCCESS</li>
+<li>[ ] Scene 9: clean agent → zero findings</li>
+<li>[ ] Scene 11: blog agent patched page</li>
+<li>[ ] Scene 12: traces deleted</li>
+</ul>
+<h3 id="important-paths">Important paths</h3>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository</td>
+<td><code>C:\Users\sriki\agentcrash</code></td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td><code>http://localhost:8000</code></td>
+</tr>
+<tr>
+<td>Buggy agent</td>
+<td><code>demo_agents\buggy_agent\main.py</code></td>
+</tr>
+<tr>
+<td>Clean agent</td>
+<td><code>demo_agents\clean_agent\main.py</code></td>
+</tr>
+<tr>
+<td>Your blog agent</td>
+<td><code>demo_agents\blog_update\agent.py</code></td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>https://github.com/srikishore5727/agentcrash</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="the-truth-to-remember">The truth to remember</h2>
+<p>You are not presenting a dashboard. You are presenting a <strong>debugger for software that acts on its own</strong>.</p>
+<p><strong>Run → Inspect → Diagnose → Pause → Patch → Continue → Replay → Recover.</strong></p>
+<p>That is AgentCrash. Start at Scene 1, end at Scene 13. You are ready.</p></section></body></html>
