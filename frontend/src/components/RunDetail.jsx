@@ -268,6 +268,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
   const [bpStep, setBpStep] = useState('')
   const [sessions, setSessions] = useState([])
   const [patchText, setPatchText] = useState('{}')
+  const [bpInfo, setBpInfo] = useState({ breakpoint_steps: [], breakpoint_tools: [] })
 
   const load = async () => {
     try {
@@ -297,7 +298,10 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
     && analysis.root_cause?.step
   ) || replays.length > 0
 
-  const loadSessions = () => api.get('/debug/sessions').then(setSessions).catch(() => {})
+  const loadSessions = () => {
+    api.get('/debug/sessions').then(setSessions).catch(() => {})
+    api.get('/debug/breakpoints').then(setBpInfo).catch(() => {})
+  }
   useEffect(() => {
     if (tab !== 'timeline') return undefined
     loadSessions()
@@ -317,6 +321,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
         steps: bpStep.split(',').map((s) => Number(s.trim())).filter(Boolean),
         tools: bpTool.split(',').map((s) => s.trim()).filter(Boolean),
       })
+      await loadSessions()
       notify('Breakpoint set — rerun your agent to pause')
     } catch (e) { setError(e.message) }
     finally { setBusy(false) }
@@ -460,6 +465,14 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
                   className="w-full bg-[#070c16] border border-[var(--border)] rounded-lg px-3 py-2 text-[12px] mono outline-none" />
               </label>
               <Button icon={Bug} onClick={setBreakpoint} disabled={busy}>Set breakpoint</Button>
+              <Button icon={XCircle} onClick={async () => {
+                await api.post('/debug/breakpoints', { clear: true })
+                await loadSessions()
+                notify('Breakpoints cleared')
+              }} disabled={busy}>Clear breakpoints</Button>
+            </div>
+            <div className="text-[10px] text-[var(--muted)] mono mt-3">
+              Active: steps [{bpInfo.breakpoint_steps?.join(', ') || 'none'}] · tools [{bpInfo.breakpoint_tools?.join(', ') || 'none'}]
             </div>
             {sessions[0] ? (
               <div className="mt-4 rounded-lg border border-[var(--violet)]/40 bg-[var(--violet)]/[.08] p-4">

@@ -285,7 +285,7 @@ agentcrash run C:\path\to\their_agent_folder TheirAgentName
 |---|---|
 | Browser blank | Check server is running |
 | No run shown | Wait 3 seconds; it auto-refreshes |
-| Breakpoint not hit | Check exact tool name; click Set again |
+| Breakpoint not hit | Check exact tool name; click Set again. When it hits, a purple banner appears at the top — click **Open debugger** |
 | Agent stuck | Open the newest run → Timeline → Debug controls → Continue |
 | Pausing at every tool | Old breakpoints are still set. Click **Continue to end** (ignores breakpoints for this run) or clear them with `POST /api/debug/breakpoints {"clear":true}` |
 | Too many runs | Click Clear all traces |

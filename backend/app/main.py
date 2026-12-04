@@ -270,6 +270,7 @@ def get_breakpoints():
 
 @app.post("/api/debug/breakpoints")
 def set_breakpoints(body: BreakpointRequest):
+    remote_debug.clear_all_ignores()
     if body.clear:
         db.BREAKPOINTS["steps"].clear()
         db.BREAKPOINTS["tools"].clear()
@@ -310,6 +311,7 @@ def resume_debugger(body: ResumeRequest):
 # --------------------------------------------------------------------------- #
 @app.post("/api/ingest/start")
 def ingest_start(body: Dict[str, Any]):
+    remote_debug.clear_all_ignores()
     return ingest.start_run(body)
 
 

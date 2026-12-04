@@ -68,6 +68,12 @@ def resume(run_id, patch=None, step_over=False, ignore_breakpoints=False):
         return {"run_id": run_id, "status": "resuming", "step_over": step_over}
 
 
+def clear_all_ignores():
+    """New runs must not inherit a previous 'continue to end' decision."""
+    with _LOCK:
+        IGNORE_BREAKPOINTS.clear()
+
+
 def sessions():
     with _LOCK:
         return [

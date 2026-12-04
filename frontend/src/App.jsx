@@ -38,6 +38,7 @@ export default function App() {
   const [view, setView] = useState('overview')
   const [runId, setRunId] = useState(null)
   const [toast, setToast] = useState('')
+  const [pausedSessions, setPausedSessions] = useState([])
 
   const refresh = useCallback(async () => {
     try { setOverview(await api.get('/overview')) }
@@ -49,6 +50,14 @@ export default function App() {
     const id = setInterval(refresh, 3000)
     return () => clearInterval(id)
   }, [refresh])
+
+  useEffect(() => {
+    const loadSessions = () =>
+      api.get('/debug/sessions').then(setPausedSessions).catch(() => {})
+    loadSessions()
+    const id = setInterval(loadSessions, 1000)
+    return () => clearInterval(id)
+  }, [])
 
   const notify = useCallback((message) => {
     setToast(message)
@@ -114,6 +123,24 @@ export default function App() {
       </aside>
 
       <main className="flex-1 min-w-0 overflow-auto">
+        {pausedSessions[0] && (
+          <div className="mx-6 mt-5 rounded-lg border border-[var(--violet)]/45 bg-[var(--violet)]/[.09] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[13px] font-semibold text-[#c4b5fd]">
+                ⏸ Agent paused at step {pausedSessions[0].step} — {pausedSessions[0].tool}()
+              </div>
+              <div className="text-[11px] text-[var(--muted)] mt-1 mono">
+                run {pausedSessions[0].run_id} · open its Timeline to edit data and continue
+              </div>
+            </div>
+            <button
+              className="btn btn-primary"
+              onClick={() => openRun(pausedSessions[0].run_id)}
+            >
+              Open debugger
+            </button>
+          </div>
+        )}
         <div className="max-w-[1360px] mx-auto px-6 py-7">
           {view === 'overview' && (
             <Overview
