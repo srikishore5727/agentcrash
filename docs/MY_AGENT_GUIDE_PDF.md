@@ -40,13 +40,13 @@ The sidebar has only three items: **Runs**, **Remote debugger**, **Connect agent
 C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
 ```
 
-Or type one command:
+Or type one command (the SDK is already installed):
 
-```bash
-cd C:\Users\sriki\agentcrash
-set PYTHONPATH=sdk
-python -m agentcrash.cli run "C:\Users\sriki\agentcrash\demo_agents\blog_update" BlogUpdateAgent
+```powershell
+agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update BlogUpdateAgent
 ```
+
+**PowerShell note:** `set PYTHONPATH=sdk` is CMD syntax, not PowerShell. Use the `agentcrash` command directly.
 
 Terminal starts with:
 

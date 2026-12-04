@@ -92,11 +92,10 @@ python backend/run.py
 <p><strong>Double-click:</strong></p>
 <pre><code>C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
 </code></pre>
-<p>Or type one command:</p>
-<pre><code class="language-bash">cd C:\Users\sriki\agentcrash
-set PYTHONPATH=sdk
-python -m agentcrash.cli run &quot;C:\Users\sriki\agentcrash\demo_agents\blog_update&quot; BlogUpdateAgent
+<p>Or type one command (the SDK is already installed):</p>
+<pre><code class="language-powershell">agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update BlogUpdateAgent
 </code></pre>
+<p><strong>PowerShell note:</strong> <code>set PYTHONPATH=sdk</code> is CMD syntax, not PowerShell. Use the <code>agentcrash</code> command directly.</p>
 <p>Terminal starts with:</p>
 <pre><code>AgentCrash run: run_XXXX  →  http://localhost:8000
 </code></pre>

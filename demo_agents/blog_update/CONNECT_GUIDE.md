@@ -22,19 +22,13 @@ Browser: `http://localhost:8000`
 C:\Users\sriki\agentcrash\demo_agents\blog_update\RUN_WITH_AGENTCRASH.bat
 ```
 
-Or type one command:
+Or type one command (SDK is already installed for you):
 
-```bash
-cd C:\Users\sriki\agentcrash
-set PYTHONPATH=sdk
-python -m agentcrash.cli run "C:\Users\sriki\agentcrash\demo_agents\blog_update" BlogUpdateAgent
-```
-
-If you installed the SDK (`pip install -e C:\Users\sriki\agentcrash\sdk`), the command is simply:
-
-```bash
+```powershell
 agentcrash run C:\Users\sriki\agentcrash\demo_agents\blog_update BlogUpdateAgent
 ```
+
+**PowerShell note:** do not use `set PYTHONPATH=sdk` — that is CMD syntax. The SDK is installed, so the `agentcrash` command works directly.
 
 That is the **entire integration**. No code to write.
 

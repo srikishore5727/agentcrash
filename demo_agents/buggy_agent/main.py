@@ -24,7 +24,6 @@ from core.tools import billing, catalog, messaging  # noqa: E402
 
 BUG = True
 
-
 def main():
     ac = AgentCrash(agent_name="OrderAgent-BUGGY",
                     task="Fulfil order 9281: check stock, charge card, email customer")
