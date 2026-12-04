@@ -322,16 +322,19 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
     finally { setBusy(false) }
   }
 
-  const continueSession = async (stepOver = false) => {
+  const continueSession = async (stepOver = false, ignoreBreakpoints = false) => {
     setBusy(true)
     try {
       let patch = {}
       try { patch = JSON.parse(patchText || '{}') } catch { throw new Error('Patch must be valid JSON') }
       const session = sessions[0]
       if (!session) return
-      await api.post('/debug/resume', { run_id: session.run_id, patch, step_over: stepOver })
+      await api.post('/debug/resume', {
+        run_id: session.run_id, patch, step_over: stepOver,
+        ignore_breakpoints: ignoreBreakpoints,
+      })
       await loadSessions()
-      notify(stepOver ? 'Stepped to next tool' : 'Agent continued')
+      notify(ignoreBreakpoints ? 'Running to the end' : stepOver ? 'Stepped to next tool' : 'Agent continued to next breakpoint')
     } catch (e) { setError(e.message) }
     finally { setBusy(false) }
   }
@@ -467,13 +470,14 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
                   Original input: <code className="mono">{JSON.stringify(sessions[0].input)}</code>
                 </p>
                 <p className="text-[11px] text-[var(--muted)] mt-1">
-                  Write only the fields you want to change. Leave <code className="mono">{'{}'}</code> to keep everything as-is.
+                  Continue runs until the next breakpoint (you have one on <b>{sessions[0].tool}</b>). Step over pauses after one tool. Continue to end ignores breakpoints.
                 </p>
                 <textarea value={patchText} onChange={(e) => setPatchText(e.target.value)} spellCheck={false}
                   className="w-full mt-3 h-32 json-box mono text-[11px] resize-y" />
                 <div className="flex flex-wrap gap-2 mt-3">
                   <Button variant="primary" icon={Play} onClick={() => continueSession(false)} disabled={busy}>Continue</Button>
                   <Button icon={ChevronRight} onClick={() => continueSession(true)} disabled={busy}>Step over</Button>
+                  <Button variant="ghost" icon={Play} onClick={() => continueSession(false, true)} disabled={busy}>Continue to end</Button>
                 </div>
               </div>
             ) : (

@@ -40,14 +40,17 @@ export default function RemoteDebugger({ notify }) {
     finally { setBusy(false) }
   }
 
-  const resume = async (runId, stepOver = false) => {
+  const resume = async (runId, stepOver = false, ignoreBreakpoints = false) => {
     setBusy(true)
     try {
       let patch = {}
       try { patch = JSON.parse(patches[runId] || '{}') } catch { throw new Error('Patch must be valid JSON') }
-      await api.post('/debug/resume', { run_id: runId, patch, step_over: stepOver })
+      await api.post('/debug/resume', {
+        run_id: runId, patch, step_over: stepOver,
+        ignore_breakpoints: ignoreBreakpoints,
+      })
       await load()
-      notify(stepOver ? 'Stepping to next breakpoint' : 'Agent continued with patched input')
+      notify(ignoreBreakpoints ? 'Running to the end' : stepOver ? 'Stepping to next tool' : 'Agent continued to next breakpoint')
     } catch (e) { setError(e.message) }
     finally { setBusy(false) }
   }
@@ -121,6 +124,7 @@ inputs = ac.breakpoint(8, "send_email", inputs)`}</pre>
                 <div className="flex flex-wrap gap-2 mt-3">
                   <Button variant="primary" icon={Play} onClick={() => resume(session.run_id)} disabled={busy}>Continue</Button>
                   <Button icon={ArrowRight} onClick={() => resume(session.run_id, true)} disabled={busy}>Step over</Button>
+                  <Button variant="ghost" icon={Play} onClick={() => resume(session.run_id, false, true)} disabled={busy}>Continue to end</Button>
                 </div>
               </div>
             ))}

@@ -14,11 +14,14 @@ from . import db
 _LOCK = threading.Lock()
 SESSIONS = {}
 STEP_OVER_RUNS = set()
+IGNORE_BREAKPOINTS = set()
 
 
 def pause(run_id, step, tool, inputs, timeout=600):
     """Block until resumed. Return the input the agent should actually use."""
     with _LOCK:
+        if run_id in IGNORE_BREAKPOINTS:
+            return {"paused": False, "input": inputs}
         matched = (
             step in db.BREAKPOINTS["steps"]
             or tool in db.BREAKPOINTS["tools"]
@@ -47,8 +50,12 @@ def pause(run_id, step, tool, inputs, timeout=600):
     }
 
 
-def resume(run_id, patch=None, step_over=False):
+def resume(run_id, patch=None, step_over=False, ignore_breakpoints=False):
     with _LOCK:
+        if ignore_breakpoints:
+            IGNORE_BREAKPOINTS.add(run_id)
+        else:
+            IGNORE_BREAKPOINTS.discard(run_id)
         state = SESSIONS.get(run_id)
         if not state:
             return None

@@ -70,6 +70,7 @@ class ResumeRequest(BaseModel):
     patch: Dict[str, Any] = {}
     step_over: bool = False
     run_id: Optional[str] = None
+    ignore_breakpoints: bool = False
 
 
 class PauseRequest(BaseModel):
@@ -292,7 +293,9 @@ def debug_sessions():
 @app.post("/api/debug/resume")
 def resume_debugger(body: ResumeRequest):
     if body.run_id:
-        result = remote_debug.resume(body.run_id, body.patch, body.step_over)
+        result = remote_debug.resume(
+            body.run_id, body.patch, body.step_over, body.ignore_breakpoints
+        )
         if not result:
             return JSONResponse({"detail": "no paused session for that run"}, status_code=404)
         return result
