@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, ArrowLeft, Bug, CheckCircle2, ChevronRight, Clock, Crosshair,
   Eye, GitBranch, Play, RotateCcw, Search, ShieldCheck, XCircle,
@@ -268,6 +268,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
   const [bpStep, setBpStep] = useState('')
   const [sessions, setSessions] = useState([])
   const [patchText, setPatchText] = useState('{}')
+  const patchSessionRef = useRef(null)
   const [bpInfo, setBpInfo] = useState({ breakpoint_steps: [], breakpoint_tools: [] })
 
   const load = async () => {
@@ -309,9 +310,13 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
     return () => clearInterval(id)
   }, [tab])
   useEffect(() => {
-    // Start with an EMPTY patch. Sending the whole input back would turn
-    // datetime objects into strings via JSON round-tripping.
-    if (sessions[0]) setPatchText('{}')
+    // Initialise the patch ONCE per paused run. The session list is polled
+    // every second; resetting here would erase what the developer is typing.
+    const active = sessions[0]
+    if (active && patchSessionRef.current !== active.run_id) {
+      patchSessionRef.current = active.run_id
+      setPatchText('{}')
+    }
   }, [sessions, runId])
 
   const setBreakpoint = async () => {
