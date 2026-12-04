@@ -1,0 +1,397 @@
+<!doctype html><html><head><meta charset='utf-8'><title>AgentCrash Final Video Guide</title><style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 9.6pt; line-height: 1.5; color: #1e293b;
+  margin: 0; padding: 0;
+}
+.cover { text-align: center; padding-top: 105mm; page-break-after: always; }
+.cover .brand { font-size: 13pt; letter-spacing: .35em; color: #0891b2; font-weight: 700; }
+.cover h1 { font-size: 31pt; margin: 14px 0 6px; color: #0f172a; border: 0; }
+.cover .tagline { font-size: 14pt; color: #0e7490; margin-bottom: 28px; }
+.cover .meta { font-size: 10pt; color: #475569; line-height: 1.9; }
+.cover .features { margin: 34px auto 0; max-width: 130mm; text-align: left; font-size: 9.5pt;
+  border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px 22px; background: #f8fafc; }
+.cover .features li { margin: 4px 0; }
+.toc { page-break-after: always; }
+.toc h1 { border: 0; }
+.toc ol { font-size: 10.5pt; line-height: 2; }
+.toc li { margin: 4px 0; }
+.doc { page-break-before: always; }
+.doc > h1:first-child { font-size: 21pt; color: #0e7490; border-bottom: 3px solid #22d3ee;
+  padding-bottom: 8px; margin-top: 0; }
+h1 { font-size: 17pt; color: #0e7490; border-bottom: 2px solid #bae6fd; padding-bottom: 5px; }
+h2 { font-size: 13.5pt; color: #075985; margin-top: 20px; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #334155; margin-top: 16px; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+strong { color: #0f172a; }
+a { color: #0891b2; text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt;
+  background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 1px 3px; }
+pre { background: #0d1424; color: #dbeafe; border-radius: 7px; padding: 10px 12px;
+  font-size: 8.2pt; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+  page-break-inside: avoid; border: 1px solid #1e293b; }
+pre code { background: transparent; border: 0; padding: 0; color: inherit; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px;
+  font-size: 8.4pt; page-break-inside: avoid; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #e0f2fe; color: #075985; font-weight: 700; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { border-left: 4px solid #22d3ee; margin: 10px 0; padding: 6px 12px;
+  background: #f0f9ff; color: #0c4a6e; }
+img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 10px 0; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0; }
+.footer-note { margin-top: 30px; padding: 12px; border: 1px solid #cbd5e1;
+  background: #f8fafc; border-radius: 6px; font-size: 8.6pt; color: #475569; }
+</style></head><body>
+<div class="cover">
+  <div class="brand">FINAL DEMO VIDEO</div>
+  <h1>Recording Guide</h1>
+  <div class="tagline">Verified features · real screenshots · exact words</div>
+  <div class="meta">
+    One agent · all features · 2 to 3 minutes<br>
+    github.com/srikishore5727/agentcrash
+  </div>
+  <div class="features">
+    <b>Inside</b>
+    <ol>
+      <li>Verification report — every feature tested</li>
+      <li>Before you record — clean setup</li>
+      <li>10 scenes — from opening line to closing line</li>
+      <li>9 real screenshots</li>
+      <li>Judge Q&A, troubleshooting, final checklist</li>
+    </ol>
+  </div>
+</div>
+<section class='doc'><h1 id="agentcrash-final-video-recording-guide">AgentCrash — Final Video Recording Guide</h1>
+<p><strong>Simple English. Follow from top to bottom. Every button and every word is written for you.</strong></p>
+<hr />
+<h2 id="part-0-verification-report-already-done-for-you">Part 0 — Verification report (already done for you)</h2>
+<p>I tested everything before writing this guide. Real results:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Test</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start app</td>
+<td><code>python backend/run.py</code></td>
+<td>✅ OK</td>
+</tr>
+<tr>
+<td>Connect own agent</td>
+<td><code>agentcrash run &lt;folder&gt; AgentTest</code></td>
+<td>✅ OK, 10 steps traced</td>
+</tr>
+<tr>
+<td>Run buggy agent</td>
+<td><code>python main.py</code></td>
+<td>✅ Failed with <code>INVALID_CURRENCY</code></td>
+</tr>
+<tr>
+<td>Timeline</td>
+<td>Opened run → Timeline</td>
+<td>✅ 6–10 steps, clickable</td>
+</tr>
+<tr>
+<td>Step inspector</td>
+<td>Clicked step 5</td>
+<td>✅ input/output/error/cost shown</td>
+</tr>
+<tr>
+<td>Root cause</td>
+<td>Autopsy</td>
+<td>✅ step 5, <code>INR → USD</code>, 94%</td>
+</tr>
+<tr>
+<td>Evidence chain</td>
+<td>Autopsy</td>
+<td>✅ received INR, emitted USD</td>
+</tr>
+<tr>
+<td>Causal graph</td>
+<td>Graph tab</td>
+<td>✅ red arc from cause to failure</td>
+</tr>
+<tr>
+<td>Breakpoint</td>
+<td>Set on <code>format_confirmation</code></td>
+<td>✅ agent paused</td>
+</tr>
+<tr>
+<td>Paused banner</td>
+<td>Top of app</td>
+<td>✅ appeared with Open debugger</td>
+</tr>
+<tr>
+<td>Patch data</td>
+<td><code>{"buggy": false}</code></td>
+<td>✅ agent then succeeded</td>
+</tr>
+<tr>
+<td>Continue</td>
+<td>Pause card</td>
+<td>✅ runs to next breakpoint</td>
+</tr>
+<tr>
+<td>Step over</td>
+<td>Pause card</td>
+<td>✅ advances one tool</td>
+</tr>
+<tr>
+<td>Continue to end</td>
+<td>Pause card</td>
+<td>✅ finished without pauses</td>
+</tr>
+<tr>
+<td>Replay</td>
+<td>Replay from step 5</td>
+<td>✅ new <code>[replay]</code> run</td>
+</tr>
+<tr>
+<td>Approval</td>
+<td>Approve &amp; resume</td>
+<td>✅ SUCCESS, no duplicate side effect</td>
+</tr>
+<tr>
+<td>Clean agent</td>
+<td><code>clean_agent/main.py</code></td>
+<td>✅ zero findings</td>
+</tr>
+<tr>
+<td>Delete traces</td>
+<td>Clear all traces</td>
+<td>✅ 0 runs after confirm</td>
+</tr>
+<tr>
+<td>Automated tests</td>
+<td><code>python -m pytest -q</code></td>
+<td>✅ 6/6 pass</td>
+</tr>
+</tbody>
+</table>
+<p>Everything is working.</p>
+<hr />
+<h2 id="part-1-before-you-record-2-minutes">Part 1 — Before you record (2 minutes)</h2>
+<h3 id="open-three-windows">Open three windows</h3>
+<ol>
+<li><strong>Browser:</strong> <code>http://localhost:8000</code></li>
+<li><strong>Terminal 1:</strong> the AgentCrash server</li>
+<li><strong>Terminal 2:</strong> where you run agents</li>
+</ol>
+<h3 id="start-the-server">Start the server</h3>
+<pre><code class="language-powershell">cd C:\Users\sriki\agentcrash
+python backend/run.py
+</code></pre>
+<h3 id="make-the-screen-clean">Make the screen clean</h3>
+<p>Click <strong>Clear all traces</strong> in the dashboard and confirm. The page should say <strong>No agents connected yet</strong>.</p>
+<p><img alt="Clean runs screen" src="screenshots/v-01-runs.png" /></p>
+<hr />
+<h2 id="part-2-record-the-video-2-to-3-minutes">Part 2 — Record the video (2 to 3 minutes)</h2>
+<p>Do these scenes in order. Read the <strong>SAY</strong> lines out loud.</p>
+<h3 id="scene-1-opening-15-seconds-no-clicking">Scene 1 — Opening (15 seconds, no clicking)</h3>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"An AI agent can take many actions before it fails. A log shows only the final error. Today I will show how AgentCrash finds the real cause, pauses a live agent, changes its data, and replays the fix."</p>
+</blockquote>
+<hr />
+<h3 id="scene-2-run-the-broken-agent-20-seconds">Scene 2 — Run the broken agent (20 seconds)</h3>
+<p><strong>Terminal 2:</strong></p>
+<pre><code class="language-powershell">cd C:\Users\sriki\agentcrash\demo_agents\buggy_agent
+python main.py
+</code></pre>
+<p>Show the output:</p>
+<pre><code>❌ Agent failed: INVALID_CURRENCY: gateway expects INR, got USD for order 9281
+</code></pre>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"This is all a normal log tells us. The payment failed. Why?"</p>
+</blockquote>
+<hr />
+<h3 id="scene-3-timeline-25-seconds">Scene 3 — Timeline (25 seconds)</h3>
+<p>Browser → <strong>Runs</strong> → <code>OrderAgent-BUGGY</code> → <strong>Timeline</strong>.</p>
+<p><img alt="Timeline" src="screenshots/v-02-timeline.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"AgentCrash recorded the full flow. Five steps worked, then step 6 failed."</p>
+</blockquote>
+<p>Click step 5 (<code>format_confirmation</code>).</p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Step 5 received INR and produced USD. Step 6 failed because of it."</p>
+</blockquote>
+<hr />
+<h3 id="scene-4-autopsy-25-seconds">Scene 4 — Autopsy (25 seconds)</h3>
+<p>Click <strong>Autopsy</strong>.</p>
+<p><img alt="Autopsy" src="screenshots/v-03-autopsy.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The root cause is step 5 — an in-step currency transformation, 94% evidence confidence. Evidence first, diagnosis second. No AI guessing."</p>
+</blockquote>
+<hr />
+<h3 id="scene-5-causal-graph-15-seconds">Scene 5 — Causal graph (15 seconds)</h3>
+<p>Click <strong>Causal graph</strong>.</p>
+<p><img alt="Causal graph" src="screenshots/v-04-graph.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The red arc shows how the wrong currency travelled to the payment call."</p>
+</blockquote>
+<hr />
+<h3 id="scene-6-breakpoint-and-pause-30-seconds">Scene 6 — Breakpoint and pause (30 seconds)</h3>
+<p>Go back to <strong>Timeline</strong> → <strong>Debug controls</strong>.</p>
+<p>Type tool name: <code>format_confirmation</code> → click <strong>Set breakpoint</strong>.</p>
+<p>Run the agent again in Terminal 2. The whole app shows a purple banner.</p>
+<p><img alt="Paused banner" src="screenshots/v-05-paused-banner.png" /></p>
+<p>Click <strong>Open debugger</strong>.</p>
+<p><img alt="Paused controls" src="screenshots/v-06-paused-controls.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"The agent paused before the bad tool. I can inspect its input, change it, and continue — like GDB."</p>
+</blockquote>
+<p>In the JSON box, type:</p>
+<pre><code class="language-json">{&quot;buggy&quot;: false}
+</code></pre>
+<p>Click <strong>Continue</strong>. The agent finishes successfully.</p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"We changed one value and the workflow succeeded. No code edit."</p>
+</blockquote>
+<hr />
+<h3 id="scene-7-replay-30-seconds">Scene 7 — Replay (30 seconds)</h3>
+<p>Open the <strong>original failed run</strong> → <strong>Autopsy</strong> → <strong>Replay from step 5</strong>.</p>
+<p>A new <code>[replay]</code> run appears with <strong>AWAITING APPROVAL</strong>.</p>
+<p>Click the purple banner → <strong>Replay &amp; recovery</strong> → <strong>Approve &amp; resume</strong>.</p>
+<p><img alt="Replay success" src="screenshots/v-07-replay-success.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Replay creates a new run; the original stays as proof. Before the payment, it pauses for approval so no duplicate side effect happens."</p>
+</blockquote>
+<hr />
+<h3 id="scene-8-clean-agent-20-seconds">Scene 8 — Clean agent (20 seconds)</h3>
+<p><strong>Terminal 2:</strong></p>
+<pre><code class="language-powershell">cd ..\clean_agent
+python main.py
+</code></pre>
+<p>Open the clean run.</p>
+<p><img alt="Clean run" src="screenshots/v-08-clean-run.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Same agent, no bug. Zero findings. We don't invent problems."</p>
+</blockquote>
+<hr />
+<h3 id="scene-9-delete-traces-10-seconds">Scene 9 — Delete traces (10 seconds)</h3>
+<p>Back to <strong>Runs</strong> → <strong>Clear all traces</strong> → confirm.</p>
+<p><img alt="Delete button" src="screenshots/v-09-delete-button.png" /></p>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"Users fully control their data."</p>
+</blockquote>
+<hr />
+<h3 id="scene-10-close-15-seconds">Scene 10 — Close (15 seconds)</h3>
+<p><strong>SAY:</strong></p>
+<blockquote>
+<p>"AgentCrash is a local, open-source, free debugger for AI agents. It records every step, finds the real cause with evidence, lets you pause and change a live agent, and safely replays the fix.</p>
+<p>If an agent performs 50 actions and fails on action 50, would you rather read 500 lines of logs, or click the exact action that caused the failure? That's AgentCrash."</p>
+</blockquote>
+<hr />
+<h2 id="part-3-if-the-judge-asks-a-question">Part 3 — If the judge asks a question</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is this just logging?</td>
+<td>Logs show the crash; we show the chain and fix it live.</td>
+</tr>
+<tr>
+<td>Why not LangSmith?</td>
+<td>They trace and evaluate; we debug, intervene and recover.</td>
+</tr>
+<tr>
+<td>Is root cause AI-generated?</td>
+<td>No — deterministic contracts and evidence.</td>
+</tr>
+<tr>
+<td>Can it work with our agent?</td>
+<td><code>agentcrash run &lt;folder&gt; Name</code> — one command, no code changes.</td>
+</tr>
+<tr>
+<td>Other languages?</td>
+<td>Three HTTP calls: start, event, finish.</td>
+</tr>
+<tr>
+<td>Duplicate payments?</td>
+<td>Replay pauses for approval and uses an idempotency key.</td>
+</tr>
+<tr>
+<td>Cost?</td>
+<td>$0 for our tool; agent cost measured or clearly estimated.</td>
+</tr>
+<tr>
+<td>Secure?</td>
+<td>Local-first; API key, CORS and redaction available.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-4-if-something-goes-wrong-while-recording">Part 4 — If something goes wrong while recording</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No run appears</td>
+<td>Wait 3 seconds; page refreshes automatically</td>
+</tr>
+<tr>
+<td>Breakpoint not hit</td>
+<td>Check exact tool name <code>format_confirmation</code>; click Set again</td>
+</tr>
+<tr>
+<td>Purple banner appears</td>
+<td>Click <strong>Open debugger</strong></td>
+</tr>
+<tr>
+<td>Agent paused</td>
+<td>Leave patch <code>{}</code> and click Continue</td>
+</tr>
+<tr>
+<td>Too many pauses</td>
+<td>Click <strong>Continue to end</strong> or <strong>Clear breakpoints</strong></td>
+</tr>
+<tr>
+<td>Too many old runs</td>
+<td>Click <strong>Clear all traces</strong></td>
+</tr>
+<tr>
+<td>Forgot what to say</td>
+<td>Read the SAY line above</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="part-5-final-checklist">Part 5 — Final checklist</h2>
+<ul>
+<li>[ ] Server running</li>
+<li>[ ] Traces cleared before recording</li>
+<li>[ ] Buggy agent ready</li>
+<li>[ ] Clean agent ready</li>
+<li>[ ] This PDF open</li>
+<li>[ ] Practise opening and closing lines once</li>
+</ul>
+<p><strong>Start at Scene 1, end at Scene 10. You are ready.</strong></p></section></body></html>
