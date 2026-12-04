@@ -21,7 +21,9 @@ export default function RemoteDebugger({ notify }) {
   useEffect(() => {
     for (const s of sessions) {
       if (patches[s.run_id] === undefined) {
-        setPatches((p) => ({ ...p, [s.run_id]: JSON.stringify(s.input, null, 2) }))
+        // Empty patch by default — a full JSON round-trip would corrupt
+        // datetime objects in the agent's real inputs.
+        setPatches((p) => ({ ...p, [s.run_id]: '{}' }))
       }
     }
   }, [sessions])
@@ -105,7 +107,10 @@ inputs = ac.breakpoint(8, "send_email", inputs)`}</pre>
                   <StatusBadge status="paused" />
                 </div>
                 <p className="text-[11px] text-[var(--muted)] mt-3 leading-snug">
-                  Edit the JSON to change this step's input, then continue. The agent has not executed this tool yet.
+                  Original input: {JSON.stringify(session.input)}
+                </p>
+                <p className="text-[11px] text-[var(--muted)] mt-1 leading-snug">
+                  Write only the fields you want to change. Leave {'{}'} to continue unchanged. The tool has not run yet.
                 </p>
                 <textarea
                   value={patches[session.run_id] || ''}

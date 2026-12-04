@@ -287,6 +287,7 @@ agentcrash run C:\path\to\their_agent_folder TheirAgentName
 | No run shown | Wait 3 seconds; it auto-refreshes |
 | Breakpoint not hit | Check exact tool name; click Set again |
 | Agent stuck | Open the newest run → Timeline → Debug controls → Continue |
+| Pausing at every tool | Old breakpoints are still set. Clear them: Remote debugger → clear each tool, or use `POST /api/debug/breakpoints {"clear":true}` |
 | Too many runs | Click Clear all traces |
 | Forgot words | Read the Say line in this guide |
 

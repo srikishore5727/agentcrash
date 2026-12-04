@@ -305,8 +305,9 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
     return () => clearInterval(id)
   }, [tab])
   useEffect(() => {
-    const mine = sessions[0]
-    if (mine) setPatchText(JSON.stringify(mine.input, null, 2))
+    // Start with an EMPTY patch. Sending the whole input back would turn
+    // datetime objects into strings via JSON round-tripping.
+    if (sessions[0]) setPatchText('{}')
   }, [sessions, runId])
 
   const setBreakpoint = async () => {
@@ -462,7 +463,12 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
                 <div className="text-[13px] font-semibold text-[#c4b5fd]">
                   Paused run {sessions[0].run_id}: step {sessions[0].step} — {sessions[0].tool}()
                 </div>
-                <p className="text-[11px] text-[var(--muted)] mt-1">Edit the input JSON if you want, then continue.</p>
+                <p className="text-[11px] text-[var(--muted)] mt-1">
+                  Original input: <code className="mono">{JSON.stringify(sessions[0].input)}</code>
+                </p>
+                <p className="text-[11px] text-[var(--muted)] mt-1">
+                  Write only the fields you want to change. Leave <code className="mono">{'{}'}</code> to keep everything as-is.
+                </p>
                 <textarea value={patchText} onChange={(e) => setPatchText(e.target.value)} spellCheck={false}
                   className="w-full mt-3 h-32 json-box mono text-[11px] resize-y" />
                 <div className="flex flex-wrap gap-2 mt-3">
