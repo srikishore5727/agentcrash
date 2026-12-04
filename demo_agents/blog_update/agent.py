@@ -1,8 +1,6 @@
 """
 Daily Technical Reading Agent
 -----------------------------
-No Gemini API key, no paid API, and no extra Python packages required.
-
 Run:
     python agent.py
 
