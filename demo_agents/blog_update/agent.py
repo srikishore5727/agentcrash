@@ -13,6 +13,7 @@ daily_tech_read.html in the same folder.
 
 import html
 import re
+import sys
 import webbrowser
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -20,6 +21,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 import xml.etree.ElementTree as ET
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 
 FEEDS = [
@@ -119,7 +123,12 @@ def fetch_feed(source_name, feed_url):
 
 
 def choose_article(articles):
+    """Pick a relevant, fresh article — but a DIFFERENT one every run."""
+    import random
+
     now = datetime.now(timezone.utc)
+    state_file = Path(__file__).resolve().parent / ".last_article"
+    last_url = state_file.read_text(encoding="utf-8").strip() if state_file.exists() else ""
 
     def score(article):
         text = (article["title"] + " " + article["summary"]).lower()
@@ -130,9 +139,14 @@ def choose_article(articles):
             freshness = max(0, 72 - age_hours) / 72
         else:
             freshness = 0
-        return keyword_score + freshness
+        # Small random jitter breaks ties and varies the pick between runs.
+        return keyword_score + freshness + random.random() * 2
 
-    return max(articles, key=score)
+    # Prefer a different article than the one we used last time.
+    pool = [a for a in articles if a["url"] != last_url] or articles
+    chosen = max(pool, key=score)
+    state_file.write_text(chosen["url"], encoding="utf-8")
+    return chosen
 
 
 def make_reading_brief(article):
