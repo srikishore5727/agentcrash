@@ -286,7 +286,13 @@ def detect_stale(events):
 
 
 def detect_unexplained_failure(run, events, findings):
-    """A useful fallback for arbitrary traces with no contract violation."""
+    """Fallback ONLY for runs that actually failed.
+
+    A successful agent may recover from a tool error (e.g. a dead RSS feed).
+    We record that error in the timeline, but do NOT call it a root cause.
+    """
+    if run.get("status") not in ("failed", "terminated"):
+        return None
     if any(f["severity"] == "critical" for f in findings):
         return None
     failure = next((e for e in reversed(events) if e["status"] == "failed"), None)
@@ -350,7 +356,7 @@ def analyze_run(run_id):
             "summary": candidate["title"],
             "confidence": candidate["confidence"],
         }
-    elif failure_step:
+    elif failure_step and run.get("status") in ("failed", "terminated"):
         root_cause = {
             "step": failure_step,
             "summary": "No deterministic violation found — inspect this step manually.",

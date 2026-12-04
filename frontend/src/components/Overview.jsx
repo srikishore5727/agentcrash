@@ -7,7 +7,7 @@ const DEMO_SCENARIOS = new Set(['seed', 'failure', 'loop', 'live-refund', 'live-
 export const isRealRun = (run) => run && !DEMO_SCENARIOS.has(run.scenario)
 
 export default function Overview({ data, onOpenRun, onConnect, onClearAll, onDelete }) {
-  const runs = (data?.recent_runs || []).filter(isRealRun)
+  const runs = (data?.recent_runs || []).filter((r) => isRealRun(r) && r.kind !== 'replay')
   const active = runs.filter((r) => r.status === 'running').length
   const failed = runs.filter((r) => r.status === 'failed').length
   const resolved = runs.filter((r) => r.status === 'success').length

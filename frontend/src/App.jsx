@@ -56,7 +56,9 @@ export default function App() {
   }, [])
 
   const openRun = (id) => { setRunId(id); setView('run') }
-  const realRuns = (overview?.recent_runs || []).filter(isRealRun).slice(0, 6)
+  const realRuns = (overview?.recent_runs || [])
+    .filter((r) => isRealRun(r) && r.kind !== 'replay')
+    .slice(0, 6)
 
   const clearAllTraces = async () => {
     if (!window.confirm('Delete ALL traces? This cannot be undone.')) return

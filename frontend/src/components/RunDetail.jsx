@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import {
-  AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight, Clock, Crosshair,
+  AlertTriangle, ArrowLeft, Bug, CheckCircle2, ChevronRight, Clock, Crosshair,
   Eye, GitBranch, Play, RotateCcw, Search, ShieldCheck, XCircle,
 } from 'lucide-react'
 import { api } from '../api'
@@ -104,7 +104,7 @@ export function StepInspector({ event, isRoot, onSelect }) {
   )
 }
 
-function Autopsy({ analysis, onFind, onReplay, busy }) {
+function Autopsy({ analysis, onFind, onReplay, busy, canReplay }) {
   const run = analysis.run
   const cause = analysis.root_cause
   const finding = analysis.findings?.[0]
@@ -143,9 +143,11 @@ function Autopsy({ analysis, onFind, onReplay, busy }) {
 
           <div className="flex flex-wrap gap-2 mt-6">
             <Button variant="primary" icon={Search} onClick={onFind} disabled={busy}>Re-analyse trace</Button>
-            <Button variant="success" icon={RotateCcw} onClick={onReplay} disabled={busy || !cause?.step}>
-              Replay from step {cause?.step ?? '—'}
-            </Button>
+            {canReplay && (
+              <Button variant="success" icon={RotateCcw} onClick={onReplay} disabled={busy || !cause?.step}>
+                Replay from step {cause?.step ?? '—'}
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -262,6 +264,10 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
   const [selected, setSelected] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [bpTool, setBpTool] = useState('')
+  const [bpStep, setBpStep] = useState('')
+  const [sessions, setSessions] = useState([])
+  const [patchText, setPatchText] = useState('{}')
 
   const load = async () => {
     try {
@@ -285,6 +291,49 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
     () => allRuns.filter((r) => r.parent_run_id === runId && r.kind === 'replay'),
     [allRuns, runId],
   )
+
+  const canReplay = Boolean(
+    analysis?.run && (analysis.run.status === 'failed' || analysis.run.status === 'terminated')
+    && analysis.root_cause?.step
+  ) || replays.length > 0
+
+  const loadSessions = () => api.get('/debug/sessions').then(setSessions).catch(() => {})
+  useEffect(() => {
+    if (tab !== 'timeline') return undefined
+    loadSessions()
+    const id = setInterval(loadSessions, 1000)
+    return () => clearInterval(id)
+  }, [tab])
+  useEffect(() => {
+    const mine = sessions[0]
+    if (mine) setPatchText(JSON.stringify(mine.input, null, 2))
+  }, [sessions, runId])
+
+  const setBreakpoint = async () => {
+    setBusy(true)
+    try {
+      await api.post('/debug/breakpoints', {
+        steps: bpStep.split(',').map((s) => Number(s.trim())).filter(Boolean),
+        tools: bpTool.split(',').map((s) => s.trim()).filter(Boolean),
+      })
+      notify('Breakpoint set — rerun your agent to pause')
+    } catch (e) { setError(e.message) }
+    finally { setBusy(false) }
+  }
+
+  const continueSession = async (stepOver = false) => {
+    setBusy(true)
+    try {
+      let patch = {}
+      try { patch = JSON.parse(patchText || '{}') } catch { throw new Error('Patch must be valid JSON') }
+      const session = sessions[0]
+      if (!session) return
+      await api.post('/debug/resume', { run_id: session.run_id, patch, step_over: stepOver })
+      await loadSessions()
+      notify(stepOver ? 'Stepped to next tool' : 'Agent continued')
+    } catch (e) { setError(e.message) }
+    finally { setBusy(false) }
+  }
 
   useEffect(() => {
     if (tab !== 'replay' || replays.length === 0) return
@@ -343,7 +392,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
         </button>
         <div className="flex flex-wrap gap-2">
           <Button icon={Eye} onClick={() => setTab('graph')}>View causal graph</Button>
-          <Button variant="success" icon={RotateCcw} onClick={doReplay} disabled={busy || !root}>Replay</Button>
+          <Button variant="success" icon={RotateCcw} onClick={doReplay} disabled={busy || !canReplay}>Replay</Button>
         </div>
       </div>
 
@@ -372,7 +421,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
             <div className="text-[11px] text-[var(--muted)] mt-1">
               {run.kind === 'replay'
                 ? 'This is a replay waiting for approval before a side effect (email/payment). Open "Replay & recovery" to approve it.'
-                : 'This run is waiting at a breakpoint. Open "Remote debugger" to inspect and continue it.'}
+                : 'This run is waiting at a breakpoint. Use the controls below to inspect and continue it.'}
             </div>
           </div>
           <Button variant="primary" icon={Play} onClick={() => setTab(run.kind === 'replay' ? 'replay' : 'timeline')}>
@@ -382,7 +431,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
       )}
 
       <div className="flex gap-1 border-b border-[var(--border)] pb-px overflow-x-auto">
-        {TABS.map((t) => {
+        {TABS.filter((t) => t.id !== 'replay' || canReplay).map((t) => {
           const Icon = t.icon
           return (
             <button key={t.id} className={`tab flex items-center gap-2 ${tab === t.id ? 'tab-active' : ''}`} onClick={() => setTab(t.id)}>
@@ -393,7 +442,42 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
       </div>
 
       {tab === 'timeline' && (
-        <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5 fade-up">
+        <div className="space-y-5 fade-up">
+          <Panel title="Debug controls" subtitle="Set a breakpoint, then continue or step from right here">
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="min-w-[180px]">
+                <span className="block text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1.5">Tool name</span>
+                <input value={bpTool} onChange={(e) => setBpTool(e.target.value)} placeholder="format_confirmation"
+                  className="w-full bg-[#070c16] border border-[var(--border)] rounded-lg px-3 py-2 text-[12px] mono outline-none" />
+              </label>
+              <label className="min-w-[120px]">
+                <span className="block text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1.5">Step</span>
+                <input value={bpStep} onChange={(e) => setBpStep(e.target.value)} placeholder="7"
+                  className="w-full bg-[#070c16] border border-[var(--border)] rounded-lg px-3 py-2 text-[12px] mono outline-none" />
+              </label>
+              <Button icon={Bug} onClick={setBreakpoint} disabled={busy}>Set breakpoint</Button>
+            </div>
+            {sessions[0] ? (
+              <div className="mt-4 rounded-lg border border-[var(--violet)]/40 bg-[var(--violet)]/[.08] p-4">
+                <div className="text-[13px] font-semibold text-[#c4b5fd]">
+                  Paused run {sessions[0].run_id}: step {sessions[0].step} — {sessions[0].tool}()
+                </div>
+                <p className="text-[11px] text-[var(--muted)] mt-1">Edit the input JSON if you want, then continue.</p>
+                <textarea value={patchText} onChange={(e) => setPatchText(e.target.value)} spellCheck={false}
+                  className="w-full mt-3 h-32 json-box mono text-[11px] resize-y" />
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <Button variant="primary" icon={Play} onClick={() => continueSession(false)} disabled={busy}>Continue</Button>
+                  <Button icon={ChevronRight} onClick={() => continueSession(true)} disabled={busy}>Step over</Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-[11px] text-[var(--muted)] mt-3">
+                No paused session. Set a breakpoint above and rerun your agent to pause it.
+              </p>
+            )}
+          </Panel>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-5">
           <Panel title="Execution timeline" subtitle={`${events.length} recorded events`} bodyClass="p-0">
             <div className="p-3 max-h-[560px] overflow-auto">
               {events.map((event) => {
@@ -420,6 +504,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
             </div>
           </Panel>
           <StepInspector event={selectedEvent} isRoot={selected === root} onSelect={setSelected} />
+          </div>
         </div>
       )}
 
@@ -429,7 +514,7 @@ export default function RunDetail({ runId, onBack, onOpenRun, notify }) {
         </Panel>
       )}
 
-      {tab === 'autopsy' && <Autopsy analysis={analysis} onFind={findRootCause} onReplay={doReplay} busy={busy} />}
+      {tab === 'autopsy' && <Autopsy analysis={analysis} onFind={findRootCause} onReplay={doReplay} busy={busy} canReplay={canReplay} />}
       {tab === 'replay' && (
         <ReplayPanel analysis={analysis} events={events} replays={replays} replayEvents={replayEvents} onApprove={approve} busy={busy} />
       )}

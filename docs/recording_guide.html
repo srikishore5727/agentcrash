@@ -189,8 +189,8 @@ Confidence: 94%
 </blockquote>
 <hr />
 <h2 id="scene-7-breakpoint-live-data-patch-60-seconds">Scene 7 — Breakpoint + live data patch (60 seconds)</h2>
-<p>Sidebar → <strong>Remote debugger</strong> → Tool name: <code>format_confirmation</code> → <strong>Set breakpoints</strong>.</p>
-<p>Run the buggy agent again. It pauses. Browser shows the input JSON.</p>
+<p>Open the failed run → <strong>Timeline</strong> → <strong>Debug controls</strong> → Tool name: <code>format_confirmation</code> → <strong>Set breakpoint</strong>.</p>
+<p>Run the buggy agent again. Open its new run → <strong>Timeline</strong>. The paused session appears right there — no separate screen.</p>
 <p>Edit JSON: change <code>"buggy": true</code> to <code>"buggy": false</code> (or currency INR) → <strong>Continue</strong>.</p>
 <p>Terminal:</p>
 <pre><code>🔧 format_confirmation
@@ -392,7 +392,7 @@ python main.py
 </tr>
 <tr>
 <td>Agent stuck</td>
-<td>Open Remote debugger and click Continue</td>
+<td>Open the newest run → Timeline → Debug controls → Continue</td>
 </tr>
 <tr>
 <td>Too many runs</td>

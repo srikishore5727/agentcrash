@@ -146,9 +146,9 @@ Click **Causal graph**.
 
 ## Scene 7 — Breakpoint + live data patch (60 seconds)
 
-Sidebar → **Remote debugger** → Tool name: `format_confirmation` → **Set breakpoints**.
+Open the failed run → **Timeline** → **Debug controls** → Tool name: `format_confirmation` → **Set breakpoint**.
 
-Run the buggy agent again. It pauses. Browser shows the input JSON.
+Run the buggy agent again. Open its new run → **Timeline**. The paused session appears right there — no separate screen.
 
 Edit JSON: change `"buggy": true` to `"buggy": false` (or currency INR) → **Continue**.
 
@@ -286,7 +286,7 @@ agentcrash run C:\path\to\their_agent_folder TheirAgentName
 | Browser blank | Check server is running |
 | No run shown | Wait 3 seconds; it auto-refreshes |
 | Breakpoint not hit | Check exact tool name; click Set again |
-| Agent stuck | Open Remote debugger and click Continue |
+| Agent stuck | Open the newest run → Timeline → Debug controls → Continue |
 | Too many runs | Click Clear all traces |
 | Forgot words | Read the Say line in this guide |
 
